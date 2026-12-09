@@ -1,0 +1,108 @@
+{
+ "calcul-mental": [
+  [
+   "00",
+   "Ajouter ou soustraire 0,1 ou 0,01 à un décimal"
+  ],
+  [
+   "01",
+   "Fractions usuelles : passer à l'écriture décimale"
+  ],
+  [
+   "02",
+   "Ajouter ou soustraire 0,9 ; 1,9 ; 2,9… à un décimal"
+  ],
+  [
+   "03",
+   "Estimation : ordre de grandeur d'une somme de décimaux"
+  ],
+  [
+   "04",
+   "Reconnaître les multiples et diviseurs de 2, 3, 5, 9 et 10"
+  ],
+  [
+   "05",
+   "Doubles et moitiés de nombres décimaux simples"
+  ],
+  [
+   "06",
+   "Diviser un décimal par 10, 100, 1 000"
+  ],
+  [
+   "07",
+   "Multiplier un décimal par 5 ou 50"
+  ],
+  [
+   "08",
+   "Produit d'un décimal simple"
+  ]
+ ],
+ "calcul-pose": [
+  [
+   "0",
+   "Addition et soustraction d’entiers"
+  ],
+  [
+   "1",
+   "Additionner des entiers à un décimal"
+  ],
+  [
+   "2",
+   "Additionner des décimaux"
+  ],
+  [
+   "3",
+   "Soustraire des décimaux sans retenue et avec retenue"
+  ],
+  [
+   "4",
+   "Multiplier deux entiers"
+  ],
+  [
+   "5",
+   "Multiplier un nombre décimal par un entier"
+  ],
+  [
+   "6",
+   "Multiplier deux nombres décimaux"
+  ],
+  [
+   "7",
+   "Estimer le résultat d’une division"
+  ],
+  [
+   "8",
+   "Diviser par un nombre à 1 chiffre (1)"
+  ],
+  [
+   "9",
+   "Division décimale par un diviseur à 1 chiffre (2)"
+  ]
+ ],
+ "emc": [
+  [
+   "00",
+   "Conflits et messages clairs"
+  ],
+  [
+   "01",
+   "Débats à visée philosophique"
+  ],
+  [
+   "02",
+   "Droits et devoirs de l’enfant"
+  ],
+  [
+   "03",
+   "Égalité, respect et discriminations"
+  ],
+  [
+   "04",
+   "Respect du corps, protection, consentement (EVAR)"
+  ],
+  [
+   "05",
+   "Citoyenneté numérique"
+  ]
+ ]
+}

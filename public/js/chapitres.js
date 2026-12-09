@@ -1,0 +1,56 @@
+// Les chapitres de chaque appli viennent de l'appli en ligne elle-même.
+// À l'ouverture de l'accueil, chaque appli est ouverte dans un cadre invisible à l'adresse …?hub=1#catalogue ;
+// elle répond avec la liste de ses chapitres (voir hub.js dans chaque appli), puis le cadre est retiré.
+// La dernière liste reçue est gardée dans le navigateur : l'accueil s'affiche tout de suite, même si une appli tarde.
+import * as store from './store.js';
+
+const DELAI = 20000; // au-delà, l'appli est considérée comme injoignable pour cette fois
+
+/** Une liste reçue n'est acceptée que si elle a la bonne forme : [[numéro, titre], …]. */
+export const valide = (c) => Array.isArray(c) && c.length > 0 && c.length <= 200
+  && c.every((x) => Array.isArray(x) && x.length === 2 && typeof x[0] === 'string' && typeof x[1] === 'string'
+    && x[0].length > 0 && x[0].length <= 12 && x[1].length <= 300);
+
+/** Remet les chapitres gardés lors de la dernière visite. */
+export function depuisMemoire(applis) {
+  for (const a of applis) {
+    const c = store.get(`chap:${a.id}`, null);
+    if (valide(c?.chapitres)) a.chapitres = c.chapitres;
+  }
+}
+
+/** Demande à chaque appli sa liste à jour. onChange(appli) est appelé quand une liste a changé. */
+export function actualiser(applis, { onChange, onEchec } = {}) {
+  // Toutes les applis en même temps : une appli qui ne répond pas ne doit pas retarder les autres.
+  const file = applis.filter((a) => a.url);
+  let enCours = 0;
+  const suivant = () => { while (enCours < 12 && file.length) { enCours++; demander(file.shift(), () => { enCours--; suivant(); }); } };
+  const demander = (a, fini) => {
+    const f = document.createElement('iframe');
+    f.hidden = true;
+    f.tabIndex = -1;
+    f.setAttribute('aria-hidden', 'true');
+    f.title = `Chapitres de ${a.nom}`;
+    let t = 0;
+    const fin = () => { clearTimeout(t); window.removeEventListener('message', ecoute); f.remove(); fini(); };
+    const ecoute = (e) => {
+      if (e.source !== f.contentWindow || e.data?.source !== 'jrjm' || e.data.type !== 'catalogue') return;
+      fin();
+      const c = e.data.chapitres;
+      if (!valide(c)) { a.echec = !a.chapitres; onEchec?.(a); return; }
+      const avant = JSON.stringify(a.chapitres || null);
+      a.chapitres = c.map(([id, titre]) => [id, titre]);
+      a.echec = false;
+      store.set(`chap:${a.id}`, { chapitres: a.chapitres, le: Date.now() });
+      if (JSON.stringify(a.chapitres) !== avant) onChange?.(a);
+    };
+    window.addEventListener('message', ecoute);
+    const echec = () => { fin(); a.echec = !a.chapitres; onEchec?.(a); };
+    t = setTimeout(echec, DELAI);
+    // Page chargée mais pas de réponse au bout de 4 s : l'appli n'a pas (encore) son mode accueil.
+    f.addEventListener('load', () => { clearTimeout(t); t = setTimeout(echec, 4000); });
+    f.src = `${a.url}${a.url.includes('?') ? '&' : '?'}hub=1#catalogue`;
+    document.body.append(f);
+  };
+  suivant();
+}

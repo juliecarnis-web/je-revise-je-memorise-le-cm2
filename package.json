@@ -1,0 +1,9 @@
+{
+  "name": "je-revise-je-memorise-cm2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server -d public 8080",
+    "test": "node tests/run.mjs"
+  }
+}
