@@ -24,6 +24,7 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; border-radius: 6px; }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 10; }
 .lead { color: var(--ink-2); margin: 0 0 14px; }
+.nowrap { white-space: nowrap; }
 .vnote { color: var(--mute); font-size: .92rem; margin: 6px 0; }
 .petit { font-size: .9rem; color: var(--ink-2); margin: 6px 0 0; }
 .rougetxt { color: var(--rouge); }
@@ -32,8 +33,14 @@ button { font: inherit; color: inherit; }
 .site-header { background: #fff; border-bottom: 2px solid var(--line); }
 .site-header .in { max-width: 1240px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--f-title); font-size: 1.25rem; }
-.brand em { font-style: normal; color: var(--rouge); }
-.bico { font-size: 1.8rem; font-family: var(--f-text); }
+.brand em { font-style: normal; color: #1a8a86; }
+.brand img { width: 44px; height: 44px; }
+/* En-tête de l'accueil : le logo et le titre */
+.hero { display: flex; align-items: center; gap: 22px; margin: 8px 0 22px; }
+.hero img { width: 150px; height: 150px; flex: none; }
+.hero h1 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); margin: 0 0 4px; }
+.hero h1 em { font-style: normal; color: #1a8a86; }
+.hero .lead { margin: 0; font-size: 1.1rem; }
 .site-foot { text-align: center; font-size: .85rem; color: var(--mute); padding: 10px; }
 
 /* Boutons */
@@ -149,7 +156,7 @@ button { font: inherit; color: inherit; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* Session : barre du haut + l'appli dans un cadre plein écran */
-body.en-session .site-header, body.en-session .site-foot { display: none; }
+body.en-session .site-header, body.en-session .site-foot, body.a-accueil .site-header { display: none; }
 body.en-session main { max-width: none; padding: 0; }
 .sess { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .barre { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--f); border-bottom: 3px solid var(--c); flex-wrap: wrap; }
@@ -223,5 +230,6 @@ body.en-session main { max-width: none; padding: 0; }
   .pastilles { flex: 1; }
   .alerte { flex-direction: column; gap: 6px; }
   .brand { font-size: 1.05rem; }
+  .hero { gap: 12px; } .hero img { width: 92px; height: 92px; } .hero .lead { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

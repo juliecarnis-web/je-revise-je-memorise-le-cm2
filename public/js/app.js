@@ -64,13 +64,19 @@ const horloge = (min) => {
 function accueil() {
   arreterChrono();
   document.body.classList.remove('en-session');
+  document.body.classList.add('a-accueil'); // le grand logo remplace la barre du haut
   const enCours = sessionEnCours();
   app.innerHTML = `
     ${enCours ? `<div class="reprise" role="status"><p><b>Tu as une session en cours</b> (${enCours.menu.length} activité${enCours.menu.length > 1 ? 's' : ''}, ${enCours.budget} min).</p><div class="actions"><button class="btn" id="reprendre">Reprendre ma session →</button><button class="btn ghost" id="abandon">Recommencer à zéro</button></div></div>` : ''}
+    <section class="hero">
+      <img src="assets/logo.png" alt="Logo Je révise, je mémorise : deux élèves révisent avec des livres, des cartes, un cahier et un ordinateur">
+      <div><h1>Je révise, je mémorise <em>le CM2</em></h1>
+        <p class="lead">Pour mes devoirs ou en autonomie : je choisis mon temps, je compose mon menu, et c’est parti !</p></div>
+    </section>
     <div class="accueil">
       <div class="col">
         <section class="etape" aria-labelledby="t1">
-          <h2 id="t1"><span class="num" aria-hidden="true">1</span> Combien de temps as-tu ?</h2>
+          <h2 id="t1"><span class="num" aria-hidden="true">1</span> Combien de temps <span class="nowrap">as-tu&nbsp;?</span></h2>
           <div class="durees" role="group" aria-label="Durée de ma session">${B.DUREES.map((d) => `<button type="button" class="duree${B.alerte(d) ? ' rouge' : ''}" data-d="${d}" aria-pressed="${S.budget === d}">${horloge(d)}<b>${d}</b><span>minutes</span></button>`).join('')}</div>
           <div id="alerte"></div>
         </section>
@@ -245,6 +251,7 @@ function lancer(sess) {
   arreterChrono();
   $('#toast')?.classList.remove('on');
   document.body.classList.add('en-session');
+  document.body.classList.remove('a-accueil');
   // Un chapitre retiré d'une appli entre-temps est simplement ignoré.
   const garde = sess.menu.map((c) => !!parCle[c]);
   sess.i -= garde.slice(0, sess.i).filter((g) => !g).length;
@@ -336,7 +343,7 @@ function lancer(sess) {
 function terminer(sess) {
   arreterChrono();
   store.set('session', undefined);
-  document.body.classList.remove('en-session');
+  document.body.classList.remove('en-session', 'a-accueil');
   const acts = sess.menu.map((c) => parCle[c]);
   const min = Math.max(1, Math.round((Date.now() - sess.debut) / 60e3));
   const etat = (k) => sess.etats[k] === 'faite' ? ['faite', '✓', 'Fait'] : sess.etats[k] === 'passee' ? ['passee', '⏭', 'Passé'] : ['reste', '⏳', 'Pour la prochaine fois'];
