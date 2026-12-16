@@ -104,5 +104,265 @@
    "05",
    "Citoyenneté numérique"
   ]
+ ],
+ "histoire": [
+  [
+   "00",
+   "1789, une année sans pareille"
+  ],
+  [
+   "01",
+   "La Première République et Napoléon"
+  ],
+  [
+   "02",
+   "La révolution industrielle"
+  ],
+  [
+   "03",
+   "La Belle Époque et Jules Ferry"
+  ],
+  [
+   "04",
+   "L’Europe coloniale"
+  ],
+  [
+   "05",
+   "La Première Guerre mondiale"
+  ],
+  [
+   "06",
+   "La crise des années 30 et la montée des dictatures"
+  ],
+  [
+   "07",
+   "La Seconde Guerre mondiale et la construction européenne"
+  ]
+ ],
+ "geographie": [
+  [
+   "00",
+   "Se déplacer au quotidien"
+  ],
+  [
+   "01",
+   "Se déplacer dans le monde et développement durable"
+  ],
+  [
+   "02",
+   "Un monde connecté"
+  ],
+  [
+   "03",
+   "Mieux habiter"
+  ]
+ ],
+ "orthographe": [
+  [
+   "00",
+   "J'utilise à, là, où, voilà"
+  ],
+  [
+   "01",
+   "J'accorde le verbe avec le sujet"
+  ],
+  [
+   "02",
+   "Je distingue des mots qui se ressemblent"
+  ],
+  [
+   "03",
+   "J'écris les mots en -ail, -eil, -euil"
+  ],
+  [
+   "04",
+   "Je maîtrise les accords dans le groupe nominal"
+  ],
+  [
+   "05",
+   "Je comprends la présence d'un -e muet à la fin de certains mots"
+  ],
+  [
+   "06",
+   "Je choisis le participe passé ou l'infinitif"
+  ],
+  [
+   "07",
+   "Je maîtrise les finales verbales : problèmes d'accents et cas particuliers"
+  ],
+  [
+   "08",
+   "Choisir entre n et m avec /ɔ̃/"
+  ],
+  [
+   "09",
+   "Je maîtrise les pronoms et les déterminants qui commencent par s ou c"
+  ],
+  [
+   "10",
+   "Je maîtrise l'accord du participe passé"
+  ],
+  [
+   "11",
+   "Je maîtrise les pluriels particuliers"
+  ]
+ ],
+ "edl": [
+  [
+   "00",
+   "Je manipule les phrases affirmatives et négatives"
+  ],
+  [
+   "01",
+   "Je conjugue les verbes au présent"
+  ],
+  [
+   "02",
+   "Je découvre la phrase impérative"
+  ],
+  [
+   "03",
+   "Je maîtrise les déterminants"
+  ],
+  [
+   "04",
+   "Je maîtrise le masculin et le féminin des noms et des adjectifs"
+  ],
+  [
+   "05",
+   "Je maîtrise tous les types de phrases"
+  ],
+  [
+   "06",
+   "J'analyse des phrases simples et des phrases complexes"
+  ],
+  [
+   "07",
+   "Je découvre l'attribut du sujet"
+  ],
+  [
+   "08",
+   "Je maîtrise la forme interrogative"
+  ],
+  [
+   "09",
+   "Je conjugue les verbes à l'imparfait et au passé composé"
+  ],
+  [
+   "10",
+   "Je repère le groupe sujet et le groupe verbal de la phrase"
+  ],
+  [
+   "11",
+   "Je manipule les adjectifs et les compléments du nom"
+  ],
+  [
+   "12",
+   "Je choisis l'infinitif en -er, le participe passé en -é ou l'imparfait en -ais, -ait, -aient"
+  ],
+  [
+   "13",
+   "Je distingue les adjectifs épithètes et les attributs du sujet"
+  ],
+  [
+   "14",
+   "Je conjugue les verbes à l'imparfait et au passé simple"
+  ],
+  [
+   "15",
+   "J'utilise des adverbes"
+  ],
+  [
+   "16",
+   "Je conjugue les verbes au futur"
+  ],
+  [
+   "17",
+   "Je repère le groupe sujet, le groupe verbal et les compléments circonstanciels"
+  ],
+  [
+   "18",
+   "Je distingue les compléments du verbe, du nom, de phrase"
+  ],
+  [
+   "19",
+   "Je conjugue les verbes au plus-que-parfait et au passé composé"
+  ],
+  [
+   "20",
+   "Je révise toutes les classes grammaticales"
+  ],
+  [
+   "21",
+   "Je révise toutes les fonctions grammaticales"
+  ],
+  [
+   "22",
+   "Je distingue les COI et les compléments du nom"
+  ]
+ ],
+ "comprehension": [
+  [
+   "01",
+   "Je comprends le schéma narratif"
+  ],
+  [
+   "02",
+   "La stratégie de l’archéologue : je comprends un mot inconnu"
+  ],
+  [
+   "03",
+   "La stratégie du détective : je trouve de qui on parle"
+  ],
+  [
+   "04",
+   "La stratégie de l’architecte : je relie les événements"
+  ],
+  [
+   "05",
+   "La stratégie du maçon : j’assemble les informations"
+  ],
+  [
+   "06",
+   "La stratégie du cinéaste : je fais le film de l’histoire"
+  ],
+  [
+   "07",
+   "Je comprends des images"
+  ],
+  [
+   "08",
+   "J’écris avec le DRAS"
+  ]
+ ],
+ "problemes": [
+  [
+   "0",
+   "Les problèmes de parties-tout et de comparaison"
+  ],
+  [
+   "1",
+   "Les problèmes de transformation"
+  ],
+  [
+   "2",
+   "Les problèmes de partage avec ou sans reste"
+  ],
+  [
+   "3",
+   "Proportionnalité et mesures, et vitesses, et échelles"
+  ],
+  [
+   "4",
+   "Tableaux et diagrammes"
+  ],
+  [
+   "5",
+   "Probabilité"
+  ],
+  [
+   "6",
+   "Problèmes algébriques"
+  ]
  ]
 }

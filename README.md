@@ -15,7 +15,7 @@ Page d’accueil des révisions, pour les devoirs ou le travail en autonomie. El
 
 Les activités faites sont marquées ✓ dans les listes. Une session interrompue (onglet fermé) peut être reprise.
 
-## Les domaines (état au 9 décembre 2026)
+## Les domaines (état au 16 décembre 2026)
 
 | Matière | Domaine | Adresse | État |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Les activités faites sont marquées ✓ dans les listes. Une session interrompu
 | Maths | Calcul mental | calcul-mental-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Maths | Numération | — | bientôt |
 | Maths | Calcul posé | calculs-poses-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Maths | Problèmes | — | bientôt |
+| Maths | Résolution de problèmes | reso-pb-cm2.vercel.app | mode accueil intégré à l’appli |
 | Maths | Géométrie | — | bientôt |
 | Maths | Grandeurs et mesures | — | bientôt |
 | Histoire · Géo · EMC | Histoire | histoire-cm2.vercel.app | mode accueil prêt (zip fourni) |
@@ -35,7 +35,7 @@ Les activités faites sont marquées ✓ dans les listes. Une session interrompu
 
 Une appli en ligne qui n’a pas encore son mode accueil s’affiche « Bientôt disponible ici ». Elle apparaît d’elle-même, avec ses chapitres, dès que son mode accueil est déployé : rien à changer dans l’accueil.
 
-Durées des exercices, **à valider** : 8 exercices en 5 min (orthographe, étude de la langue) ; 4 exercices sur des textes en 8 min (compréhension) ; 5 exercices sur documents, dont des réponses écrites, en 8 min (histoire, géographie).
+Durées des exercices (décision du 16 décembre) : 2 exercices en 5 min pour la compréhension, l’histoire, la géographie et l’EMC, ce qui les rend possibles dès une séance de 5 min (sans tâche « J’écris », qui n’arrive qu’au 5e exercice). Orthographe et étude de la langue : 8 exercices en 5 min. Calcul posé : 3 opérations en 6 min. Résolution de problèmes : 2 problèmes en 6 min (4 étapes chacun : schéma, schéma complété, calcul, phrase réponse).
 
 ## Toujours à jour avec tes applis en ligne
 
@@ -52,16 +52,17 @@ Rien n’est envoyé, il n’y a pas de compte et aucune donnée personnelle : t
 
 | Activité | Ce que fait l’élève | Durée prévue |
 |---|---|---|
-| 📖 Leçon (Apprendre) | Je retiens, Ma méthode, Exemple guidé. « À toi de jouer » est retiré : c’est le rôle de l’activité Exercices. | 4 min (5 en calcul posé) |
-| ❓ QCM (Réviser) | 8 questions (6 en calcul posé) | 4 min |
+| 📖 Leçon (Apprendre) | Je retiens, Ma méthode, Exemple guidé. « À toi de jouer » est retiré : c’est le rôle de l’activité Exercices. | 4 min (5 en calcul posé et en problèmes) |
+| ❓ QCM (Réviser) | 8 questions (6 en calcul posé et en problèmes) | 4 min |
 | ✏️ Exercices (S’entraîner) | Calcul mental : 8 calculs, niveau adapté à l’élève | 3 min |
-| | Calcul posé : 3 opérations de la notion | 6 min |
-| | EMC : 5 exercices, dont 1 tâche « J’écris » dans le cahier | 8 min |
+| | Orthographe, étude de la langue : 8 exercices | 5 min |
+| | Compréhension, histoire, géographie, EMC : 2 exercices | 5 min |
+| | Calcul posé : 3 opérations ; problèmes : 2 problèmes | 6 min |
 
 Conséquences :
-- **5 min** : une seule activité. Les exercices de calcul posé et d’EMC ne sont pas proposés.
-- **10 min** : par exemple leçon + QCM, QCM + exercices de calcul mental, ou les exercices d’EMC seuls.
-- **15 min** : par exemple une notion complète de calcul mental (11 min), ou QCM + exercices d’EMC (12 min).
+- **5 min** : une seule activité. Seuls les exercices de calcul posé et de problèmes ne sont pas proposés.
+- **10 min** : par exemple leçon + QCM, QCM + exercices, ou leçon + exercices de compréhension.
+- **15 min** : par exemple une notion complète (leçon + QCM + exercices) dans presque tous les domaines.
 
 **À valider** : ces durées sont des estimations. Pour les changer, modifie les nombres `min` (et `q`, le nombre de questions ou d’exercices) dans `public/js/catalogue.js`.
 

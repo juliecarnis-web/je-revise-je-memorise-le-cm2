@@ -42,7 +42,7 @@ export const MATIERES = [
         activites: {
           apprendre: { min: 4 },
           reviser: { min: 4, q: 8 },
-          entrainer: { min: 8, q: 4, detail: '4 exercices sur des textes', support: 'ton cahier ou une feuille pour noter tes réponses' },
+          entrainer: { min: 5, q: 2, detail: '2 exercices sur des textes', support: 'ton cahier ou une feuille pour noter tes réponses' },
         },
       },
     ],
@@ -68,7 +68,14 @@ export const MATIERES = [
           entrainer: { min: 6, q: 3, detail: '3 opérations à poser', support: 'ton ardoise ou ton cahier de brouillon, si tu as besoin de faire un calcul à côté' },
         },
       },
-      { id: 'problemes', nom: 'Problèmes', bientot: true },
+      {
+        id: 'problemes', nom: 'Résolution de problèmes', logo: 'assets/applis/problemes.png', url: ADRESSES.problemes,
+        activites: {
+          apprendre: { min: 5 },
+          reviser: { min: 4, q: 6 },
+          entrainer: { min: 6, q: 2, detail: '2 problèmes à résoudre', support: 'ton cahier de brouillon pour chercher et écrire ta solution' },
+        },
+      },
       { id: 'geometrie', nom: 'Géométrie', bientot: true },
       { id: 'grandeurs', nom: 'Grandeurs et mesures', bientot: true },
     ],
@@ -81,7 +88,7 @@ export const MATIERES = [
         activites: {
           apprendre: { min: 4 },
           reviser: { min: 4, q: 8 },
-          entrainer: { min: 8, q: 5, detail: '5 exercices sur des documents', support: 'ton cahier : il y a des réponses à écrire' },
+          entrainer: { min: 5, q: 2, detail: '2 exercices sur des documents', support: 'ton cahier ou ton ardoise pour noter ce que tu repères' },
         },
       },
       {
@@ -89,7 +96,7 @@ export const MATIERES = [
         activites: {
           apprendre: { min: 4 },
           reviser: { min: 4, q: 8 },
-          entrainer: { min: 8, q: 5, detail: '5 exercices sur des cartes et documents', support: 'ton cahier : il y a des réponses à écrire' },
+          entrainer: { min: 5, q: 2, detail: '2 exercices sur des cartes et documents', support: 'ton cahier ou ton ardoise pour noter ce que tu repères' },
         },
       },
       {
@@ -97,7 +104,7 @@ export const MATIERES = [
         activites: {
           apprendre: { min: 4 },
           reviser: { min: 4, q: 8 },
-          entrainer: { min: 8, q: 5, detail: '5 exercices dont 1 à écrire', support: 'ton cahier : un des exercices se fait par écrit' },
+          entrainer: { min: 5, q: 2, detail: '2 exercices sur des situations', support: 'ton cahier ou ton ardoise pour noter ce que tu repères' },
         },
       },
     ],

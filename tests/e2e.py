@@ -20,7 +20,7 @@ def watch(page):
 def fresh(ctx):
     p = ctx.new_page(); watch(p); p.goto(URL); p.evaluate('localStorage.clear()'); p.reload(); return p
 
-SD = {'calcul-mental': 'maths', 'calcul-pose': 'maths', 'emc': 'hge', 'histoire': 'hge', 'geographie': 'hge', 'orthographe': 'francais', 'edl': 'francais', 'comprehension': 'francais'}
+SD = {'calcul-mental': 'maths', 'calcul-pose': 'maths', 'emc': 'hge', 'histoire': 'hge', 'geographie': 'hge', 'orthographe': 'francais', 'edl': 'francais', 'comprehension': 'francais', 'problemes': 'maths'}
 APPS = list(SD)
 def ouvrir(p, cle):
     """Déplie la matière puis le domaine de l'activité (si besoin)."""
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     expect(page.locator('.alerte')).to_be_visible()
     # Les chapitres arrivent des applis (cadres invisibles), puis sont gardés en mémoire.
     page.wait_for_function("() => APPS.every((a) => JSON.parse(localStorage.getItem('cm2-je-revise-v1') || '{}')['chap:' + a])".replace('APPS', str(APPS)), timeout=30000)
-    check('chapitres des 8 applis reçus et gardés en mémoire', True)
+    check('chapitres des 9 applis reçus et gardés en mémoire', True)
     page.click('.mhead[data-m="hge"]')
     check('HGE : Histoire, Géographie et EMC disponibles', page.locator('.mat.ouvert button.sdhead').count() == 3)
     page.click('.sdhead[data-sd="emc"]')
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     for b in page.locator('.choix .suppr').all(): page.locator('.choix .suppr').first.click()
     check('menu vidé', page.locator('.choix li').count() == 0)
     page.click('.mhead[data-m="maths"]')
-    check('maths : 2 domaines fermés au départ', page.locator('.sdhead[data-sd]').count() == 2 and page.locator('.act').count() == 0)
+    check('maths : 3 domaines fermés au départ', page.locator('.sdhead[data-sd]').count() == 3 and page.locator('.act').count() == 0)
     page.click('.sdhead[data-sd="calcul-mental"]')
     check('calcul mental ouvert : 9 chapitres', page.locator('.chap').count() == 9)
     page.click('.act[data-cle="calcul-mental|03|apprendre"]')
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
     page.click('.mhead[data-m="francais"]')
     check('Français : 3 domaines (Orthographe, Étude de la langue, Compréhension)', page.locator('.mat.ouvert .sd').count() == 3)
     page.click('.mhead[data-m="maths"]')
-    check('Maths : 6 domaines, dont 4 « bientôt »', page.locator('.mat.ouvert .sd').count() == 6 and 'Grandeurs et mesures' in page.locator('.mat.ouvert').inner_text())
+    check('Maths : 6 domaines, dont 3 « bientôt »', page.locator('.mat.ouvert .sd').count() == 6 and page.locator('.mat.ouvert .sd.bientot').count() == 3)
     page.screenshot(path=f'{SHOTS}/accueil-maths.png', full_page=True)
     page.click('.mhead[data-m="bonus"]')
     check('Bonus vide : message', 'Pas encore de bonus' in page.locator('#matieres').inner_text())
@@ -157,8 +157,8 @@ with sync_playwright() as pw:
     check('EMC exercices : il faut le cahier', 'cahier' in p.locator('.carte').inner_text())
     p.click('#pret')
     fr = p.frame_locator('#cadre')
-    expect(fr.locator('.prog .tag').first).to_have_text('1 / 5')
-    check('EMC : 5 exercices', True)
+    expect(fr.locator('.prog .tag').first).to_have_text('1 / 2')
+    check('EMC : 2 exercices (5 min)', True)
     # temps écoulé simulé
     p.evaluate("""() => { const s = JSON.parse(localStorage.getItem('cm2-je-revise-v1')); s.session.debut -= 21*60e3; localStorage.setItem('cm2-je-revise-v1', JSON.stringify(s)); }""")
     p.reload()
