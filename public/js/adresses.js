@@ -14,6 +14,8 @@ export const ADRESSES = {
   'calcul-mental': 'https://calcul-mental-cm2.vercel.app/',
   'calcul-pose': 'https://calculs-poses-cm2.vercel.app/',
   problemes: 'https://reso-pb-cm2.vercel.app/',
+  numeration: 'https://numeration-cm2.vercel.app/',
+  geometrie: 'https://geometrie-cm2.vercel.app/',
   // Histoire · Géo · EMC
   histoire: 'https://histoire-cm2.vercel.app/',
   geographie: 'https://geographie-cm2.vercel.app/',

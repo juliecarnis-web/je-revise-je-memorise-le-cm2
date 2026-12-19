@@ -364,5 +364,101 @@
    "6",
    "Problèmes algébriques"
   ]
+ ],
+ "numeration": [
+  [
+   "0",
+   "Le boulier chinois"
+  ],
+  [
+   "1",
+   "Les nombres jusqu’à 999 999"
+  ],
+  [
+   "2",
+   "Le nombre 1 000 000"
+  ],
+  [
+   "3",
+   "Les nombres de 1 000 000 à 999 999 999"
+  ],
+  [
+   "4",
+   "Décomposer les nombres"
+  ],
+  [
+   "5",
+   "Les fractions sur la droite graduée"
+  ],
+  [
+   "6",
+   "Calculer avec des fractions"
+  ],
+  [
+   "7",
+   "Calculer avec les fractions (2)"
+  ],
+  [
+   "8",
+   "De l’écriture décimale à l’écriture fractionnaire"
+  ],
+  [
+   "9",
+   "Connaître les chiffres de la partie décimale"
+  ],
+  [
+   "10",
+   "Placer des nombres sur une demi-droite graduée"
+  ],
+  [
+   "11",
+   "Ranger des nombres décimaux"
+  ],
+  [
+   "12",
+   "Encadrer, intercaler des nombres décimaux"
+  ],
+  [
+   "13",
+   "Donner une valeur approchée d’un nombre décimal"
+  ]
+ ],
+ "geometrie": [
+  [
+   "0",
+   "Décrire les solides, identifier les patrons"
+  ],
+  [
+   "1",
+   "Consolider l’usage des outils et le vocabulaire précis"
+  ],
+  [
+   "2",
+   "Lire et interpréter des plans et déplacements complexes"
+  ],
+  [
+   "3",
+   "Construire la figure symétrique complète à partir d’un axe"
+  ],
+  [
+   "4",
+   "Construire des figures en respectant leurs propriétés (// et perpendiculaires)"
+  ],
+  [
+   "5",
+   "Figures planes : décrire et construire des figures plus complexes"
+  ],
+  [
+   "6",
+   "Le cercle"
+  ],
+  [
+   "7",
+   "Identifier les types d’angles, moitiés et sommes simples"
+  ],
+  [
+   "8",
+   "Programmes de construction"
+  ]
  ]
 }

@@ -43,14 +43,14 @@ t('une appli dont les chapitres ne sont pas encore arrivés est simplement ignor
   assert.deepEqual(toutesActivites(m), []);
 });
 
-t('5 minutes : jamais deux activités ; seuls calcul posé et problèmes ont des exercices trop longs', () => {
+t('5 minutes : jamais deux activités ; seuls calcul posé, problèmes et géométrie ont des exercices trop longs', () => {
   const possibles = acts.filter((a) => a.min <= 5);
   assert.ok(possibles.some((a) => a.type === 'apprendre') && possibles.some((a) => a.type === 'reviser') && possibles.some((a) => a.type === 'entrainer'));
   for (const a of possibles) for (const b of possibles) if (a !== b) assert.ok(!B.tient([a], 5, b), `${a.cle} + ${b.cle}`);
   // décision du 16/12 : exercices de compréhension, histoire, géographie et EMC possibles dès 5 min
   for (const ap of ['comprehension', 'histoire', 'geographie', 'emc']) assert.ok(acts.filter((a) => a.appli === ap && a.type === 'entrainer').every((a) => a.min <= 5), ap);
   // calcul posé (6 min) et problèmes (6 min) restent trop longs pour 5 min
-  for (const ap of ['calcul-pose', 'problemes']) assert.ok(acts.filter((a) => a.appli === ap && a.type === 'entrainer').every((a) => a.min > 5), ap);
+  for (const ap of ['calcul-pose', 'problemes', 'geometrie']) assert.ok(acts.filter((a) => a.appli === ap && a.type === 'entrainer').every((a) => a.min > 5), ap);
 });
 
 t('basculer : ajout, retrait, refus si ça ne tient pas', () => {

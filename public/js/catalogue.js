@@ -59,7 +59,14 @@ export const MATIERES = [
         },
       },
       // « bientot » : domaine affiché mais pas encore conçu.
-      { id: 'numeration', nom: 'Numération', bientot: true },
+      {
+        id: 'numeration', nom: 'Numération', logo: 'assets/applis/numeration.png', url: ADRESSES.numeration,
+        activites: {
+          apprendre: { min: 4 },
+          reviser: { min: 4, q: 8 },
+          entrainer: { min: 5, q: 5, detail: '5 exercices', support: 'ton ardoise ou ton cahier pour écrire tes nombres' },
+        },
+      },
       {
         id: 'calcul-pose', nom: 'Calcul posé', logo: 'assets/applis/calcul-pose.png', url: ADRESSES['calcul-pose'],
         activites: {
@@ -76,7 +83,14 @@ export const MATIERES = [
           entrainer: { min: 6, q: 2, detail: '2 problèmes à résoudre', support: 'ton cahier de brouillon pour chercher et écrire ta solution' },
         },
       },
-      { id: 'geometrie', nom: 'Géométrie', bientot: true },
+      {
+        id: 'geometrie', nom: 'Géométrie', logo: 'assets/applis/geometrie.png', url: ADRESSES.geometrie,
+        activites: {
+          apprendre: { min: 4 },
+          reviser: { min: 4, q: 8 },
+          entrainer: { min: 6, q: 3, detail: '3 exercices, dont des tracés', support: 'ton cahier, ta règle, ton équerre et ton compas' },
+        },
+      },
       { id: 'grandeurs', nom: 'Grandeurs et mesures', bientot: true },
     ],
   },

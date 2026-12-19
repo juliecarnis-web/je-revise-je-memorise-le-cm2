@@ -15,7 +15,7 @@ Page d’accueil des révisions, pour les devoirs ou le travail en autonomie. El
 
 Les activités faites sont marquées ✓ dans les listes. Une session interrompue (onglet fermé) peut être reprise.
 
-## Les domaines (état au 16 décembre 2026)
+## Les domaines (état au 19 décembre 2026)
 
 | Matière | Domaine | Adresse | État |
 |---|---|---|---|
@@ -23,10 +23,10 @@ Les activités faites sont marquées ✓ dans les listes. Une session interrompu
 | Français | Étude de la langue | edl-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Français | Compréhension de lecture | lecture-comprehension-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Maths | Calcul mental | calcul-mental-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Maths | Numération | — | bientôt |
+| Maths | Numération | numeration-cm2.vercel.app | mode accueil intégré à l’appli |
 | Maths | Calcul posé | calculs-poses-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Maths | Résolution de problèmes | reso-pb-cm2.vercel.app | mode accueil intégré à l’appli |
-| Maths | Géométrie | — | bientôt |
+| Maths | Géométrie | geometrie-cm2.vercel.app | mode accueil intégré à l’appli |
 | Maths | Grandeurs et mesures | — | bientôt |
 | Histoire · Géo · EMC | Histoire | histoire-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Histoire · Géo · EMC | Géographie | geographie-cm2.vercel.app | mode accueil prêt (zip fourni) |
@@ -57,10 +57,11 @@ Rien n’est envoyé, il n’y a pas de compte et aucune donnée personnelle : t
 | ✏️ Exercices (S’entraîner) | Calcul mental : 8 calculs, niveau adapté à l’élève | 3 min |
 | | Orthographe, étude de la langue : 8 exercices | 5 min |
 | | Compréhension, histoire, géographie, EMC : 2 exercices | 5 min |
-| | Calcul posé : 3 opérations ; problèmes : 2 problèmes | 6 min |
+| | Numération : 5 exercices | 5 min |
+| | Calcul posé : 3 opérations ; problèmes : 2 problèmes ; géométrie : 3 exercices, dont des tracés | 6 min |
 
 Conséquences :
-- **5 min** : une seule activité. Seuls les exercices de calcul posé et de problèmes ne sont pas proposés.
+- **5 min** : une seule activité. Seuls les exercices de calcul posé, de problèmes et de géométrie ne sont pas proposés.
 - **10 min** : par exemple leçon + QCM, QCM + exercices, ou leçon + exercices de compréhension.
 - **15 min** : par exemple une notion complète (leçon + QCM + exercices) dans presque tous les domaines.
 
