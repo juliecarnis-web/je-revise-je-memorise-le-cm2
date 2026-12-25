@@ -20,7 +20,7 @@ def watch(page):
 def fresh(ctx):
     p = ctx.new_page(); watch(p); p.goto(URL); p.evaluate('localStorage.clear()'); p.reload(); return p
 
-SD = {'calcul-mental': 'maths', 'calcul-pose': 'maths', 'emc': 'hge', 'histoire': 'hge', 'geographie': 'hge', 'orthographe': 'francais', 'edl': 'francais', 'comprehension': 'francais', 'problemes': 'maths', 'numeration': 'maths', 'geometrie': 'maths'}
+SD = {'calcul-mental': 'maths', 'calcul-pose': 'maths', 'emc': 'hge', 'histoire': 'hge', 'geographie': 'hge', 'orthographe': 'francais', 'edl': 'francais', 'comprehension': 'francais', 'problemes': 'maths', 'numeration': 'maths', 'geometrie': 'maths', 'grandeurs': 'maths', 'vocabulaire': 'francais'}
 APPS = list(SD)
 def ouvrir(p, cle):
     """Déplie la matière puis le domaine de l'activité (si besoin)."""
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     expect(page.locator('.alerte')).to_be_visible()
     # Les chapitres arrivent des applis (cadres invisibles), puis sont gardés en mémoire.
     page.wait_for_function("() => APPS.every((a) => JSON.parse(localStorage.getItem('cm2-je-revise-v1') || '{}')['chap:' + a])".replace('APPS', str(APPS)), timeout=30000)
-    check('chapitres des 11 applis reçus et gardés en mémoire', True)
+    check('chapitres des 13 applis reçus et gardés en mémoire', True)
     page.click('.mhead[data-m="hge"]')
     check('HGE : Histoire, Géographie et EMC disponibles', page.locator('.mat.ouvert button.sdhead').count() == 3)
     page.click('.sdhead[data-sd="emc"]')
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     for b in page.locator('.choix .suppr').all(): page.locator('.choix .suppr').first.click()
     check('menu vidé', page.locator('.choix li').count() == 0)
     page.click('.mhead[data-m="maths"]')
-    check('maths : 5 domaines fermés au départ', page.locator('.sdhead[data-sd]').count() == 5 and page.locator('.act').count() == 0)
+    check('maths : 6 domaines fermés au départ', page.locator('.sdhead[data-sd]').count() == 6 and page.locator('.act').count() == 0)
     page.click('.sdhead[data-sd="calcul-mental"]')
     check('calcul mental ouvert : 9 chapitres', page.locator('.chap').count() == 9)
     page.click('.act[data-cle="calcul-mental|03|apprendre"]')
@@ -82,12 +82,12 @@ with sync_playwright() as pw:
     page.screenshot(path=f'{SHOTS}/accueil-hge.png', full_page=True)
     check('EMC exercices (8 min) grisés', page.locator('.act[data-cle="emc|00|entrainer"]').is_disabled())
     page.click('.mhead[data-m="francais"]')
-    check('Français : 3 domaines (Orthographe, Étude de la langue, Compréhension)', page.locator('.mat.ouvert .sd').count() == 3)
+    check('Français : 4 domaines (Orthographe, Étude de la langue, Vocabulaire, Compréhension)', page.locator('.mat.ouvert .sd').count() == 4)
     page.click('.mhead[data-m="maths"]')
-    check('Maths : 6 domaines, dont 1 « bientôt » (Grandeurs et mesures)', page.locator('.mat.ouvert .sd').count() == 6 and page.locator('.mat.ouvert .sd.bientot').count() == 1)
+    check('Maths : 6 domaines, tous disponibles', page.locator('.mat.ouvert .sd').count() == 6 and page.locator('.mat.ouvert .sd.bientot').count() == 0)
     page.screenshot(path=f'{SHOTS}/accueil-maths.png', full_page=True)
     page.click('.mhead[data-m="bonus"]')
-    check('Bonus vide : message', 'Pas encore de bonus' in page.locator('#matieres').inner_text())
+    check('Bonus : outils des applis proposés', page.locator('.act.t-bonusapp').count() >= 1)
     page.click('.mhead[data-m="maths"]'); page.click('.sdhead[data-sd="calcul-mental"]')
     page.screenshot(path=f'{SHOTS}/accueil-10min.png', full_page=True)
 
@@ -188,6 +188,31 @@ with sync_playwright() as pw:
         check(f'{app} : leçon (3 étapes), QCM de 8 questions, exercices ({n})', ok_l and n.startswith('1 / '))
         p.screenshot(path=f'{SHOTS}/session-{app}.png')
         p.close()
+
+    # ── Bonus des applis : classés par matière et domaine, ouverts dans le cadre
+    p = fresh(ctx)
+    p.wait_for_function("() => ['calcul-mental','numeration','vocabulaire'].every((a) => (JSON.parse(localStorage.getItem('cm2-je-revise-v1') || '{}')['chap:' + a] || {}).bonus)", timeout=30000)
+    p.click('.duree[data-d="10"]'); p.click('.mhead[data-m="bonus"]')
+    txt = p.locator('.mat.ouvert').inner_text()
+    check('Bonus : groupes Maths et Français, avec Calcul mental, Numération, Géométrie et Vocabulaire', all(x in txt for x in ['Maths', 'Français', 'Calcul mental', 'Numération', 'Géométrie', 'Manipuler les solides', 'Vocabulaire', 'S’entraîner sur les tables', 'Dictée de mots']))
+    check('Bonus : 7 outils proposés, 5 min chacun', p.locator('.act.t-bonusapp').count() == 7)
+    p.screenshot(path=f'{SHOTS}/accueil-bonus.png', full_page=True)
+    p.click('.act[data-cle="calcul-mental|tables|bonusapp"]'); p.click('.act[data-cle="vocabulaire|dictee|bonusapp"]')
+    check('2 bonus = 10 min, menu complet', '10 min' in p.locator('.jtxt').inner_text())
+    p.click('#lancer')
+    fr = p.frame_locator('#cadre')
+    expect(fr.locator('body')).to_contain_text('table', timeout=15000)
+    check('bonus « tables » ouvert dans le cadre, bouton « J’ai fini »', 'J’ai fini' in p.locator('#suivant').inner_text())
+    p.screenshot(path=f'{SHOTS}/session-bonus-tables.png')
+    p.click('#suivant')
+    fr = p.frame_locator('#cadre')
+    expect(fr.locator('body')).to_contain_text('Dictée', timeout=15000)
+    check('bonus « Dictée de mots » ouvert', True)
+    p.screenshot(path=f'{SHOTS}/session-bonus-dictee.png')
+    p.click('#suivant')
+    expect(p.locator('.fin')).to_be_visible()
+    check('les 2 bonus comptent comme faits', p.locator('.bilan li.faite').count() == 2)
+    p.close()
 
     # ── Téléphone : aucun débordement horizontal
     m = br.new_context(viewport={'width': 375, 'height': 740}, is_mobile=True, has_touch=True)

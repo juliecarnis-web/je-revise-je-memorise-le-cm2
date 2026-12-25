@@ -460,5 +460,101 @@
    "8",
    "Programmes de construction"
   ]
+ ],
+ "grandeurs": [
+  [
+   "0",
+   "Comparer, estimer, convertir"
+  ],
+  [
+   "1",
+   "Rendre la monnaie (centimes d’€)"
+  ],
+  [
+   "2",
+   "La monnaie, payer une même somme de différentes manières"
+  ],
+  [
+   "3",
+   "Les heures, minutes, secondes et conversions de durées"
+  ],
+  [
+   "4",
+   "Comparer, convertir, estimer des masses de la t au mg"
+  ],
+  [
+   "5",
+   "Comparer, convertir, estimer des contenances de l’hL au mL"
+  ],
+  [
+   "6",
+   "Calculer des périmètres"
+  ],
+  [
+   "7",
+   "Comparer et calculer des aires"
+  ],
+  [
+   "8",
+   "Différencier aire et périmètre"
+  ]
+ ],
+ "vocabulaire": [
+  [
+   "00",
+   "Je trouve un mot grâce au contexte"
+  ],
+  [
+   "01",
+   "Je regroupe les mots par catégories"
+  ],
+  [
+   "02",
+   "J’utilise des mots de sens proche"
+  ],
+  [
+   "03",
+   "J’utilise des mots de sens contraire"
+  ],
+  [
+   "04",
+   "Je reconnais les mots d’une même famille"
+  ],
+  [
+   "05",
+   "Je distingue les différents sens d’un mot"
+  ],
+  [
+   "06",
+   "J’utilise le dictionnaire"
+  ],
+  [
+   "07",
+   "Je réemploie les mots appris"
+  ],
+  [
+   "08",
+   "Je construis des mots avec des préfixes"
+  ],
+  [
+   "09",
+   "Je construis des mots avec des suffixes"
+  ],
+  [
+   "10",
+   "Je comprends les expressions imagées"
+  ],
+  [
+   "11",
+   "J’adapte mon vocabulaire à la situation"
+  ],
+  [
+   "12",
+   "Je transforme les mots en changeant leur classe grammaticale"
+  ],
+  [
+   "13",
+   "Je comprends et je construis des mots composés"
+  ]
  ]
 }

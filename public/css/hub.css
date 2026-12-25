@@ -133,6 +133,11 @@ button { font: inherit; color: inherit; }
 .coche { color: #1d7a3a; }
 .act[aria-pressed="true"] .coche { color: #fff; }
 .suggest { margin: 14px 0 0; }
+/* Rubrique Bonus : un groupe par matière */
+.bgroupe { display: grid; gap: 8px; }
+.bgroupe + .bgroupe { margin-top: 8px; }
+.bmat { margin: 4px 0 0; color: var(--c, var(--ink)); font-size: 1.1rem; }
+.bgroupe .sdhead { cursor: default; }
 
 /* Le menu (colonne de droite) */
 .monmenu { position: sticky; top: 12px; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: 5px 5px 0 var(--line); }

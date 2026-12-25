@@ -18,7 +18,9 @@ function indexer() { TOUTES = toutesActivites(MATIERES, BONUS); parCle = Object.
 indexer();
 const matiere = (id) => (id === 'bonus' ? BONUS_M : MATIERES.find((m) => m.id === id));
 const appli = (id) => MATIERES.flatMap((m) => m.applis).find((a) => a.id === id);
-const nomAppli = (a) => (a.type === 'lien' ? 'Bonus' : appli(a.appli).nom);
+const nomAppli = (a) => (a.type === 'lien' ? 'Mes liens' : appli(a.appli).nom);
+const sansNumero = (a) => a.type === 'lien' || a.type === 'bonusapp'; // pas de numéro de chapitre à afficher
+const estBonus = (a) => a.type === 'lien' || a.type === 'bonusapp';
 
 // ───────────────────────────── État ─────────────────────────────
 const S = {
@@ -93,7 +95,7 @@ function accueil() {
       </aside>
     </div>`;
   $$('.duree').forEach((b) => b.addEventListener('click', () => choisirDuree(Number(b.dataset.d))));
-  $('#suggere').addEventListener('click', () => { S.menu = B.suggerer(TOUTES.filter((a) => a.type !== 'lien'), S.budget, { recentes: store.recentes() }); memoriser(); majTout(); $('#menu').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('#suggere').addEventListener('click', () => { S.menu = B.suggerer(TOUTES.filter((a) => !estBonus(a)), S.budget, { recentes: store.recentes() }); memoriser(); majTout(); $('#menu').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   $('#fermer').addEventListener('click', () => { document.body.classList.remove('tiroir'); menu(); });
   $('#reprendre')?.addEventListener('click', () => lancer(enCours));
   $('#abandon')?.addEventListener('click', () => { store.set('session', undefined); accueil(); });
@@ -152,22 +154,32 @@ function matieres(focus) {
     if (!a.bientot && !pret(a)) return sdAttente(a, m);
     if (!pret(a)) return `<div class="sd bientot"><div class="sdhead"><span class="sdlogo">${sdLogo(a, m)}</span><span class="sdnom">${esc(a.nom)}</span><span class="sdinfo">Bientôt !</span></div></div>`;
     const ouvert = S.sd === a.id || m.applis.filter(pret).length === 1;
-    const d = a.activites, n = S.menu.filter((x) => x.appli === a.id).length;
+    const d = a.activites, n = S.menu.filter((x) => x.appli === a.id && !estBonus(x)).length;
     return `<div class="sd${ouvert ? ' ouvert' : ''}">
       <button type="button" class="sdhead" data-sd="${a.id}" aria-expanded="${ouvert}"><span class="sdlogo">${sdLogo(a, m)}</span>
         <span class="sdnom">${esc(a.nom)}<small>${a.chapitres.length} chapitres · 📖 ${d.apprendre.min} min · ❓ ${d.reviser.min} min · ✏️ ${d.entrainer.min} min${d.entrainer.detail ? ` (${esc(d.entrainer.detail)})` : ''}</small></span>${compte(n)}<span class="chev" aria-hidden="true"></span></button>
       ${ouvert ? chapitres(a) : ''}</div>`;
   };
   const corps = (m) => {
-    if (m.id === 'bonus') return BONUS.length ? `<p class="vnote">Les liens s’ouvrent dans un nouvel onglet.</p><ul class="chaps">${BONUS.map((b) => `<li class="chap"><span class="cnum" aria-hidden="true">${b.ico || '⭐'}</span><span class="ctitre">${esc(b.titre)}${b.info ? `<small>${esc(b.info)}</small>` : ''}</span><span class="acts">${bouton(parCle[`bonus|${b.id}|lien`], 'Ajouter')}</span></li>`).join('')}</ul>`
-      : '<p class="vide">Pas encore de bonus : ta maîtresse ou ton maître en ajoutera bientôt (chants de la chorale, vidéos…).</p>';
+    if (m.id === 'bonus') {
+      // Les bonus des applis (mode libre, hors progression), classés par matière puis par domaine.
+      const groupes = MATIERES.map((mt) => ({ mt, apps: mt.applis.filter((a) => !a.bientot && a.bonus?.length) })).filter((g) => g.apps.length);
+      let h = groupes.length ? '<p class="vnote">Des outils pour manipuler librement, en dehors des chapitres. Quand tu as fini, clique sur « J’ai fini ».</p>' : '';
+      for (const { mt, apps } of groupes) {
+        h += `<div class="bgroupe" style="--c:${mt.couleur};--f:${mt.fond}"><h4 class="bmat">${esc(mt.nom)}</h4>${apps.map((a) => `<div class="sd ouvert"><div class="sdhead"><span class="sdlogo">${sdLogo(a, mt)}</span><span class="sdnom">${esc(a.nom)}</span></div>
+          <ul class="chaps">${a.bonus.map(([id, titre, texte]) => `<li class="chap"><span class="cnum" aria-hidden="true">⭐</span><span class="ctitre">${esc(titre)}${texte ? `<small>${esc(texte)}</small>` : ''}</span><span class="acts">${bouton(parCle[`${a.id}|${id}|bonusapp`], 'Bonus')}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
+      }
+      if (BONUS.length) h += `<div class="bgroupe"><h4 class="bmat">Mes liens</h4><p class="vnote">Les liens s’ouvrent dans un nouvel onglet.</p><ul class="chaps">${BONUS.map((b) => `<li class="chap"><span class="cnum" aria-hidden="true">${b.ico || '🔗'}</span><span class="ctitre">${esc(b.titre)}${b.info ? `<small>${esc(b.info)}</small>` : ''}</span><span class="acts">${bouton(parCle[`bonus|${b.id}|lien`], 'Ajouter')}</span></li>`).join('')}</ul></div>`;
+      return h || '<p class="vide">Pas encore de bonus : il en arrivera bientôt.</p>';
+    }
     if (!m.applis.length) return `<p class="vide">Bientôt ! Les révisions de ${esc(m.nom.toLowerCase())} arrivent.</p>`;
     return m.applis.map((a) => domaine(m, a)).join('');
   };
   z.innerHTML = [...MATIERES, BONUS_M].map((m) => {
-    const ouvert = S.budget && S.ouverte === m.id, n = S.menu.filter((a) => a.matiere === m.id).length;
+    const ouvert = S.budget && S.ouverte === m.id, n = S.menu.filter((a) => (m.id === 'bonus' ? estBonus(a) : a.matiere === m.id && !estBonus(a))).length;
     const prets = m.applis.filter((a) => !a.bientot);
-    const sous = m.id === 'bonus' ? (BONUS.length ? `${BONUS.length} lien${BONUS.length > 1 ? 's' : ''}` : 'Bientôt') : m.applis.length ? m.applis.map((a) => esc(a.nom) + (a.bientot ? ' (bientôt)' : '')).join(' · ') : 'Bientôt';
+    const nbBonus = TOUTES.filter(estBonus).length;
+    const sous = m.id === 'bonus' ? (nbBonus ? `${nbBonus} outil${nbBonus > 1 ? 's' : ''} à manipuler librement` : 'Bientôt') : m.applis.length ? m.applis.map((a) => esc(a.nom) + (a.bientot ? ' (bientôt)' : '')).join(' · ') : 'Bientôt';
     return `<section class="mat${ouvert ? ' ouvert' : ''}${!prets.length && m.id !== 'bonus' ? ' vide-m' : ''}" style="--c:${m.couleur};--f:${m.fond}">
       <button type="button" class="mhead" data-m="${m.id}" aria-expanded="${!!ouvert}" ${S.budget ? '' : 'disabled'}>
         <span class="mico">${iconeMatiere(m)}</span><span class="mnom">${esc(m.nom)}<small>${sous}</small></span>${compte(n)}<span class="chev" aria-hidden="true"></span></button>
@@ -200,7 +212,7 @@ function menu() {
     <div class="jauge" role="meter" aria-valuemin="0" aria-valuemax="${S.budget}" aria-valuenow="${tot}" aria-label="Temps utilisé">
       ${liste.map((a) => `<i style="width:${(a.min / S.budget) * 100}%;background:${matiere(a.matiere).couleur}" title="${esc(TYPES[a.type].nom)} · ${a.min} min"></i>`).join('')}</div>
     <p class="jtxt"><b>${tot} min</b> sur ${S.budget} · ${libre > 0 ? `il te reste <b>${libre} min</b>` : 'c’est complet !'}</p>
-    ${liste.length ? `<ol class="choix">${liste.map((a) => `<li style="--c:${matiere(a.matiere).couleur}"><span class="ico" aria-hidden="true">${TYPES[a.type].ico}</span><span class="txt"><b>${TYPES[a.type].nom}</b> · ${esc(nomAppli(a))}<small>${a.type === 'lien' ? '' : `${esc(a.chapitre)} · `}${esc(a.titre)}</small></span><span class="min">${a.min} min</span><button type="button" class="suppr" data-cle="${esc(a.cle)}" aria-label="Retirer ${esc(TYPES[a.type].nom)} ${esc(a.titre)}">✕</button></li>`).join('')}</ol>`
+    ${liste.length ? `<ol class="choix">${liste.map((a) => `<li style="--c:${matiere(a.matiere).couleur}"><span class="ico" aria-hidden="true">${TYPES[a.type].ico}</span><span class="txt"><b>${TYPES[a.type].nom}</b> · ${esc(nomAppli(a))}<small>${sansNumero(a) ? '' : `${esc(a.chapitre)} · `}${esc(a.titre)}</small></span><span class="min">${a.min} min</span><button type="button" class="suppr" data-cle="${esc(a.cle)}" aria-label="Retirer ${esc(TYPES[a.type].nom)} ${esc(a.titre)}">✕</button></li>`).join('')}</ol>`
       : '<p class="vnote">Ton menu est vide : ouvre une matière, ou laisse-moi composer ton menu.</p>'}
     ${liste.length && libre > 0 && !plus ? '<p class="vnote">Plus rien ne tient dans le temps qui reste : ton menu est prêt.</p>' : ''}
     ${liste.some((a) => a.type === 'entrainer') ? '<p class="support">✏️ Prépare ton <b>ardoise</b> ou ton <b>cahier</b> : il y a des exercices dans ton menu.</p>' : ''}
@@ -267,19 +279,20 @@ function lancer(sess) {
     app.innerHTML = `<div class="sess" style="--c:${m.couleur};--f:${m.fond}">
       <div class="barre">
         <div class="info"><span class="etiq">Activité ${sess.i + 1} sur ${acts.length} · ${TYPES[a.type].ico} ${TYPES[a.type].nom}</span>
-          <b>${esc(nomAppli(a))} · ${a.type === 'lien' ? '' : `${esc(a.chapitre)} · `}${esc(a.titre)}</b></div>
+          <b>${esc(nomAppli(a))} · ${sansNumero(a) ? '' : `${esc(a.chapitre)} · `}${esc(a.titre)}</b></div>
         <ol class="pastilles" aria-label="Mon menu">${acts.map((x, k) => `<li class="${k < sess.i ? (sess.etats[k] === 'passee' ? 'passee' : 'faite') : k === sess.i ? 'cur' : ''}" title="${esc(TYPES[x.type].nom)} · ${esc(x.titre)}">${TYPES[x.type].ico}</li>`).join('')}</ol>
         <div class="temps" role="timer" aria-label="Temps restant" id="temps"></div>
-        <button type="button" class="btn" id="suivant">${a.type === 'lien' ? 'J’ai fini' : sess.i === acts.length - 1 ? 'Finir ma session' : 'Activité suivante'} →</button>
+        <button type="button" class="btn" id="suivant">${estBonus(a) ? 'J’ai fini' : sess.i === acts.length - 1 ? 'Finir ma session' : 'Activité suivante'} →</button>
         <button type="button" class="btn ghost" id="stop" aria-label="Arrêter ma session">✕</button>
       </div>
       <div class="msg" id="msg" role="status"></div>
       <div class="scene" id="scene"></div></div>`;
-    $('#suivant').addEventListener('click', () => suivante(sess.etats[sess.i] ? null : 'passee'));
+    // Un bonus d'appli est un temps libre, sans fin à lui : « J'ai fini » le compte comme fait.
+    $('#suivant').addEventListener('click', () => suivante(sess.etats[sess.i] ? null : a.type === 'bonusapp' ? 'faite' : 'passee'));
     $('#stop').addEventListener('click', confirmerArret);
     const scene = $('#scene');
     const cadre = () => {
-      scene.innerHTML = `<iframe id="cadre" title="${esc(TYPES[a.type].nom)} : ${esc(a.titre)}" src="${esc(B.adresseActivite(ap, a))}"></iframe>`;
+      scene.innerHTML = `<iframe id="cadre" title="${esc(TYPES[a.type].nom)} : ${esc(a.titre)}" src="${esc(B.adresseActivite(ap, a))}" allow="autoplay; fullscreen"></iframe>`;
     };
     if (a.type === 'entrainer') {
       scene.innerHTML = `<div class="carte"><div class="gros" aria-hidden="true">✏️</div><h2>Prépare-toi !</h2>

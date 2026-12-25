@@ -81,6 +81,7 @@ export function chrono(ms) {
 export function adresseActivite(appli, act) {
   const base = appli.url;
   const sep = base.includes('?') ? '&' : '?';
+  if (act.type === 'bonusapp') return `${base}${sep}hub=1#${encodeURIComponent(act.chapitre)}`;
   const d = appli.activites[act.type] || {};
   const q = d.q ? `&q=${d.q}` : '';
   return `${base}${sep}hub=1#${act.type}?n=${encodeURIComponent(act.chapitre)}&auto=1${q}`;

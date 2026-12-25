@@ -11,11 +11,17 @@ export const valide = (c) => Array.isArray(c) && c.length > 0 && c.length <= 200
   && c.every((x) => Array.isArray(x) && x.length === 2 && typeof x[0] === 'string' && typeof x[1] === 'string'
     && x[0].length > 0 && x[0].length <= 12 && x[1].length <= 300);
 
+/** Liste de bonus reçue : [[id, titre, description], …] (peut être vide). */
+export const bonusValides = (b) => Array.isArray(b) && b.length <= 30
+  && b.every((x) => Array.isArray(x) && x.length === 3 && x.every((v) => typeof v === 'string')
+    && /^[a-z0-9-]{1,40}$/i.test(x[0]) && x[1].length > 0 && x[1].length <= 120 && x[2].length <= 300);
+
 /** Remet les chapitres gardés lors de la dernière visite. */
 export function depuisMemoire(applis) {
   for (const a of applis) {
     const c = store.get(`chap:${a.id}`, null);
     if (valide(c?.chapitres)) a.chapitres = c.chapitres;
+    if (bonusValides(c?.bonus)) a.bonus = c.bonus;
   }
 }
 
@@ -38,11 +44,12 @@ export function actualiser(applis, { onChange, onEchec } = {}) {
       fin();
       const c = e.data.chapitres;
       if (!valide(c)) { a.echec = !a.chapitres; onEchec?.(a); return; }
-      const avant = JSON.stringify(a.chapitres || null);
+      const avant = JSON.stringify([a.chapitres || null, a.bonus || null]);
       a.chapitres = c.map(([id, titre]) => [id, titre]);
+      a.bonus = bonusValides(e.data.bonus) ? e.data.bonus.map((b) => [...b]) : [];
       a.echec = false;
-      store.set(`chap:${a.id}`, { chapitres: a.chapitres, le: Date.now() });
-      if (JSON.stringify(a.chapitres) !== avant) onChange?.(a);
+      store.set(`chap:${a.id}`, { chapitres: a.chapitres, bonus: a.bonus, le: Date.now() });
+      if (JSON.stringify([a.chapitres, a.bonus]) !== avant) onChange?.(a);
     };
     window.addEventListener('message', ecoute);
     const echec = () => { fin(); a.echec = !a.chapitres; onEchec?.(a); };

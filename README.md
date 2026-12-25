@@ -15,19 +15,20 @@ Page d’accueil des révisions, pour les devoirs ou le travail en autonomie. El
 
 Les activités faites sont marquées ✓ dans les listes. Une session interrompue (onglet fermé) peut être reprise.
 
-## Les domaines (état au 19 décembre 2026)
+## Les domaines (état au 25 décembre 2026)
 
 | Matière | Domaine | Adresse | État |
 |---|---|---|---|
 | Français | Orthographe | orthographe-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Français | Étude de la langue | edl-cm2.vercel.app | mode accueil prêt (zip fourni) |
+| Français | Vocabulaire | vocabulaire-cm2.vercel.app | mode accueil intégré à l’appli (à déployer) |
 | Français | Compréhension de lecture | lecture-comprehension-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Maths | Calcul mental | calcul-mental-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Maths | Numération | numeration-cm2.vercel.app | mode accueil intégré à l’appli |
 | Maths | Calcul posé | calculs-poses-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Maths | Résolution de problèmes | reso-pb-cm2.vercel.app | mode accueil intégré à l’appli |
 | Maths | Géométrie | geometrie-cm2.vercel.app | mode accueil intégré à l’appli |
-| Maths | Grandeurs et mesures | — | bientôt |
+| Maths | Grandeurs et mesures | grandeurs-et-mesures-cm2.vercel.app | mode accueil intégré à l’appli (à déployer) |
 | Histoire · Géo · EMC | Histoire | histoire-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Histoire · Géo · EMC | Géographie | geographie-cm2.vercel.app | mode accueil prêt (zip fourni) |
 | Histoire · Géo · EMC | EMC | emc-cm2.vercel.app | mode accueil prêt (zip fourni) |
@@ -36,6 +37,14 @@ Les activités faites sont marquées ✓ dans les listes. Une session interrompu
 Une appli en ligne qui n’a pas encore son mode accueil s’affiche « Bientôt disponible ici ». Elle apparaît d’elle-même, avec ses chapitres, dès que son mode accueil est déployé : rien à changer dans l’accueil.
 
 Durées des exercices (décision du 16 décembre) : 2 exercices en 5 min pour la compréhension, l’histoire, la géographie et l’EMC, ce qui les rend possibles dès une séance de 5 min (sans tâche « J’écris », qui n’arrive qu’au 5e exercice). Orthographe et étude de la langue : 8 exercices en 5 min. Calcul posé : 3 opérations en 6 min. Résolution de problèmes : 2 problèmes en 6 min (4 étapes chacun : schéma, schéma complété, calcul, phrase réponse).
+
+## Les bonus des applis
+
+La tuile **Bonus** regroupe les outils « hors progression » de tes applis (tables de multiplication, dictée de mots…), classés par matière puis par domaine, puis tes liens personnels (« Mes liens », fichier `public/js/bonus.js`).
+- Chaque appli annonce elle-même ses bonus à l'accueil, en même temps que ses chapitres (fonction `hubCatalogue(chapitres, bonus)` de `js/hub.js`, version 2). Un bonus s'ouvre dans le cadre à l'adresse `#id` de l'appli.
+- Pour ajouter un bonus : dans l'appli, ajoute-le à la liste passée à `hubCatalogue` (en Calcul mental : `BONUS_ACCUEIL` dans `app.js` ; en Vocabulaire : la liste `BONUS` des bonus). Il apparaît dans l'accueil au déploiement suivant.
+- Un bonus compte 5 minutes dans le menu (`BONUS_MIN` dans `catalogue.js` ; une appli peut avoir sa propre durée avec `bonusMin`). C'est un temps libre : l'élève passe à la suite avec « J'ai fini », ou la fin du temps l'arrête.
+- Une appli dont le `hub.js` est encore en version 1 fonctionne comme avant, simplement sans bonus.
 
 ## Toujours à jour avec tes applis en ligne
 
@@ -55,7 +64,8 @@ Rien n’est envoyé, il n’y a pas de compte et aucune donnée personnelle : t
 | 📖 Leçon (Apprendre) | Je retiens, Ma méthode, Exemple guidé. « À toi de jouer » est retiré : c’est le rôle de l’activité Exercices. | 4 min (5 en calcul posé et en problèmes) |
 | ❓ QCM (Réviser) | 8 questions (6 en calcul posé et en problèmes) | 4 min |
 | ✏️ Exercices (S’entraîner) | Calcul mental : 8 calculs, niveau adapté à l’élève | 3 min |
-| | Orthographe, étude de la langue : 8 exercices | 5 min |
+| | Orthographe, étude de la langue, vocabulaire : 8 exercices | 5 min |
+| | Grandeurs et mesures : 4 exercices | 5 min |
 | | Compréhension, histoire, géographie, EMC : 2 exercices | 5 min |
 | | Numération : 5 exercices | 5 min |
 | | Calcul posé : 3 opérations ; problèmes : 2 problèmes ; géométrie : 3 exercices, dont des tracés | 6 min |

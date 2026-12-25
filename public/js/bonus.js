@@ -12,4 +12,5 @@
 //  { id: 'chorale', titre: 'Chant de la chorale', url: 'https://…', min: 4, ico: '🎵', info: 'J’écoute et je chante le refrain.' },
 // ═══════════════════════════════════════════════════════════════════════════
 export const BONUS = [
+  { id: 'chants', titre: 'Les chants de la classe', url: 'https://sites.google.com/view/fini-de-bouder/cycle-3/cm1-cm2/musique-et-chants-c3', min: 5, ico: '🎵', info: 'Je retrouve nos chants et je m’entraîne à chanter.' },
 ];

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MATIERES, toutesActivites } from '../public/js/catalogue.js';
 import { BONUS } from '../public/js/bonus.js';
 import * as B from '../public/js/budget.js';
-import { valide } from '../public/js/chapitres.js';
+import { valide, bonusValides } from '../public/js/chapitres.js';
 import { readFileSync } from 'node:fs';
 
 // Les chapitres viennent des applis en ligne ; pour les tests, on prend ceux des 3 applis (tests/chapitres-test.json).
@@ -25,7 +25,7 @@ t('catalogue : clés uniques, durées positives, adresses présentes', () => {
   }
   const ids = MATIERES.flatMap((m) => m.applis.map((a) => a.id));
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids.length, 12, '12 domaines');
+  assert.equal(ids.length, 13, '13 domaines');
 });
 
 t('chapitres reçus : forme vérifiée avant d’être acceptée', () => {
@@ -120,6 +120,24 @@ t('adresse d’une activité : mode accueil + démarrage direct', () => {
   const a = acts.find((x) => x.appli === ap.id && x.chapitre === '03' && x.type === 'reviser');
   assert.equal(B.adresseActivite(ap, a), `${ap.url}?hub=1#reviser?n=03&auto=1&q=8`);
   assert.equal(B.adresseActivite({ ...ap, url: 'https://x.app/?v=2' }, a), 'https://x.app/?v=2&hub=1#reviser?n=03&auto=1&q=8');
+});
+
+t('bonus reçus d’une appli : forme vérifiée', () => {
+  assert.ok(bonusValides([]));
+  assert.ok(bonusValides([['tables', 'S’entraîner sur les tables', 'Grille, défi']]));
+  assert.ok(!bonusValides([['tables', 'Titre']]));
+  assert.ok(!bonusValides([['../x', 'Titre', '']]));
+  assert.ok(!bonusValides([['tables', '', '']]));
+  assert.ok(!bonusValides('x'));
+});
+
+t('bonus d’appli : activité de 5 min, ouverte à l’adresse #id, hors des menus proposés', () => {
+  const m = [{ id: 'maths', applis: [{ id: 'cm', url: 'https://cm.vercel.app/', chapitres: [['00', 'Ch']], activites: { reviser: { min: 4, q: 8 } }, bonus: [['tables', 'Tables', 'Défi']] }] }];
+  const a = toutesActivites(m).find((x) => x.type === 'bonusapp');
+  assert.equal(a.cle, 'cm|tables|bonusapp');
+  assert.equal(a.min, 5);
+  assert.equal(B.adresseActivite(m[0].applis[0], a), 'https://cm.vercel.app/?hub=1#tables');
+  assert.deepEqual(B.ordonner([a, toutesActivites(m)[0]]).map((x) => x.type), ['reviser', 'bonusapp']);
 });
 
 console.log(`\n${n} tests réussis.`);

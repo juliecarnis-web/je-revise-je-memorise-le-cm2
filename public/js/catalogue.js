@@ -38,6 +38,14 @@ export const MATIERES = [
         },
       },
       {
+        id: 'vocabulaire', nom: 'Vocabulaire', logo: 'assets/applis/vocabulaire.png', url: ADRESSES.vocabulaire,
+        activites: {
+          apprendre: { min: 4 },
+          reviser: { min: 4, q: 8 },
+          entrainer: { min: 5, q: 8, detail: '8 exercices', support: 'ton ardoise ou ton cahier pour écrire les mots' },
+        },
+      },
+      {
         id: 'comprehension', nom: 'Compréhension de lecture', logo: 'assets/applis/comprehension.png', url: ADRESSES.comprehension,
         activites: {
           apprendre: { min: 4 },
@@ -91,7 +99,14 @@ export const MATIERES = [
           entrainer: { min: 6, q: 3, detail: '3 exercices, dont des tracés', support: 'ton cahier, ta règle, ton équerre et ton compas' },
         },
       },
-      { id: 'grandeurs', nom: 'Grandeurs et mesures', bientot: true },
+      {
+        id: 'grandeurs', nom: 'Grandeurs et mesures', logo: 'assets/applis/grandeurs.png', url: ADRESSES.grandeurs,
+        activites: {
+          apprendre: { min: 4 },
+          reviser: { min: 4, q: 8 },
+          entrainer: { min: 5, q: 4, detail: '4 exercices', support: 'ton cahier et ta règle' },
+        },
+      },
     ],
   },
   {
@@ -137,9 +152,13 @@ export const TYPES = {
   apprendre: { nom: 'Apprendre', court: 'Leçon', verbe: 'Je relis la leçon', ico: '📖' },
   reviser: { nom: 'Réviser', court: 'QCM', verbe: 'Je réponds au QCM', ico: '❓' },
   entrainer: { nom: 'S’entraîner', court: 'Exercices', verbe: 'Je m’entraîne', ico: '✏️' },
-  lien: { nom: 'Bonus', court: 'Bonus', verbe: 'J’ouvre le bonus', ico: '⭐' },
+  bonusapp: { nom: 'Bonus', court: 'Bonus', verbe: 'Je manipule librement', ico: '⭐' },
+  lien: { nom: 'Lien', court: 'Lien', verbe: 'J’ouvre le lien', ico: '🔗' },
 };
-export const ORDRE_TYPES = ['apprendre', 'reviser', 'entrainer', 'lien'];
+export const ORDRE_TYPES = ['apprendre', 'reviser', 'entrainer', 'bonusapp', 'lien'];
+
+// Temps prévu pour un bonus d'appli (mode libre), en minutes. Une appli peut le changer avec « bonusMin ».
+export const BONUS_MIN = 5;
 
 /** Toutes les activités possibles, à plat. Les applis dont les chapitres ne sont pas encore connus sont ignorées. */
 export function toutesActivites(matieres = MATIERES, bonus = []) {
@@ -149,6 +168,10 @@ export function toutesActivites(matieres = MATIERES, bonus = []) {
       const d = a.activites[type];
       if (d) out.push({ cle: `${a.id}|${id}|${type}`, matiere: m.id, appli: a.id, chapitre: id, titre, type, min: d.min });
     }
+  }
+  // Bonus des applis (envoyés par chaque appli, comme ses chapitres) : ouverts à l'adresse #id dans l'appli.
+  for (const m of matieres) for (const a of m.applis.filter((x) => !x.bientot && x.bonus)) for (const [id, titre, texte] of a.bonus) {
+    out.push({ cle: `${a.id}|${id}|bonusapp`, matiere: m.id, appli: a.id, chapitre: id, titre, texte, type: 'bonusapp', min: a.bonusMin || BONUS_MIN });
   }
   for (const b of bonus) out.push({ cle: `bonus|${b.id}|lien`, matiere: 'bonus', appli: 'bonus', chapitre: b.id, titre: b.titre, type: 'lien', min: b.min });
   return out;
