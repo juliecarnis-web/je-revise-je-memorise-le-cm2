@@ -57,6 +57,8 @@ Le catalogue de l’accueil ne garde que tes choix pédagogiques : quelle appli 
 
 Rien n’est envoyé, il n’y a pas de compte et aucune donnée personnelle : tout reste dans le navigateur (`localStorage`, clé `cm2-je-revise-v1`). Les polices sont dans `public/fonts/` (licence OFL) : aucun appel à Google.
 
+Depuis décembre 2026, les chapitres de Compréhension vont de 0 à 7 (au lieu de 01 à 08) : `store.js` convertit une fois le menu, la session et les « déjà fait » enregistrés avant.
+
 ## Ce que veut dire chaque activité depuis l’accueil
 
 | Activité | Ce que fait l’élève | Durée prévue |

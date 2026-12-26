@@ -4,6 +4,7 @@ import { MATIERES, toutesActivites } from '../public/js/catalogue.js';
 import { BONUS } from '../public/js/bonus.js';
 import * as B from '../public/js/budget.js';
 import { valide, bonusValides } from '../public/js/chapitres.js';
+import { convertir } from '../public/js/store.js';
 import { readFileSync } from 'node:fs';
 
 // Les chapitres viennent des applis en ligne ; pour les tests, on prend ceux des 3 applis (tests/chapitres-test.json).
@@ -138,6 +139,18 @@ t('bonus d’appli : activité de 5 min, ouverte à l’adresse #id, hors des me
   assert.equal(a.min, 5);
   assert.equal(B.adresseActivite(m[0].applis[0], a), 'https://cm.vercel.app/?hub=1#tables');
   assert.deepEqual(B.ordonner([a, toutesActivites(m)[0]]).map((x) => x.type), ['reviser', 'bonusapp']);
+});
+
+t('anciens codes de Compréhension (01 à 08 → 0 à 7) : menu, session, « déjà fait », liste ; les autres applis gardent les leurs', () => {
+  const d = { menu: ['comprehension|04|reviser', 'comprehension|3|reviser', 'orthographe|04|reviser'], session: { i: 1, menu: ['comprehension|01|apprendre', 'comprehension|08|entrainer'] },
+    faits: { 'comprehension|04|reviser': 50, 'comprehension|3|reviser': 20, 'comprehension|05|apprendre': 7, 'histoire|04|reviser': 9 }, 'chap:comprehension': { chapitres: [['01', 'A'], ['08', 'H']] }, 'chap:histoire': { chapitres: [['01', 'B']] } };
+  assert.equal(convertir(d), true);
+  assert.deepEqual(d.menu, ['comprehension|3|reviser', 'orthographe|04|reviser']);
+  assert.deepEqual(d.session, { i: 1, menu: ['comprehension|0|apprendre', 'comprehension|7|entrainer'] });
+  assert.deepEqual(d.faits, { 'comprehension|3|reviser': 50, 'comprehension|4|apprendre': 7, 'histoire|04|reviser': 9 });
+  assert.deepEqual([d['chap:comprehension'].chapitres, d['chap:histoire'].chapitres], [[['0', 'A'], ['7', 'H']], [['01', 'B']]]);
+  assert.equal(convertir(d), false, 'une seconde fois ne change rien');
+  assert.equal(convertir({}), false);
 });
 
 console.log(`\n${n} tests réussis.`);
