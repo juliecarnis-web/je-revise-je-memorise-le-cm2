@@ -1,5 +1,7 @@
-# Parcours complet de l'accueil avec les 3 applis (aperçu servi sur http://localhost:8765).
-# python3 tests/e2e.py  (après ./build_apercu.sh et python3 -m http.server 8765 -d apercu)
+# Parcours complet de l'accueil, avec un faux « site unique » sur une AUTRE adresse que l'accueil
+# (essai/ : catalogue.json + copies des applis), comme en ligne.
+# Préparer : assembler.sh /tmp/essai http://127.0.0.1:8941/essai/ ; python3 serveur.py /tmp/essai 8941
+# Lancer : python3 tests/e2e.py http://localhost:8941/
 import sys, re
 from playwright.sync_api import sync_playwright, expect
 
@@ -17,8 +19,14 @@ def watch(page):
     page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
     page.on('console', lambda m: m.type == 'error' and errors.append(f'console: {m.text}'))
 
-def fresh(ctx):
-    p = ctx.new_page(); watch(p); p.goto(URL); p.evaluate('localStorage.clear()'); p.reload(); return p
+def vider(p, contenu=None):
+    # Mémoire vidée sur une page où l'accueil ne tourne pas : rien ne peut la réécrire avant le chargement.
+    p.goto(URL + 'js/sites.js'); p.evaluate('(c) => { localStorage.clear(); if (c) localStorage.setItem("cm2-je-revise-v1", c); }', contenu); p.goto(URL)
+
+def fresh(ctx, classe='cm2'):
+    p = ctx.new_page(); watch(p); vider(p)
+    if classe: p.click(f'.niv[data-n="{classe}"]')
+    return p
 
 SD = {'calcul-mental': 'maths', 'calcul-pose': 'maths', 'emc': 'hge', 'histoire': 'hge', 'geographie': 'hge', 'orthographe': 'francais', 'edl': 'francais', 'comprehension': 'francais', 'problemes': 'maths', 'numeration': 'maths', 'geometrie': 'maths', 'grandeurs': 'maths', 'vocabulaire': 'francais'}
 APPS = list(SD)
@@ -132,7 +140,10 @@ with sync_playwright() as pw:
         p.click(f'.duree[data-d="{budget}"]')
         if budget > 15: p.check('#engage')
         for c in cles:
-            ouvrir(p, c); p.click(f'.act[data-cle="{c}"]')
+            ouvrir(p, c)
+            try: p.click(f'.act[data-cle="{c}"]', timeout=8000)
+            except Exception:
+                p.screenshot(path=f'{SHOTS}/echec.png', full_page=True); print('ÉCHEC', c, p.locator('#app').inner_text()[:1500]); raise
         p.click('#lancer')
         return p
     p = start(['calcul-pose|3|reviser', 'calcul-pose|3|entrainer'], 10)
@@ -214,9 +225,116 @@ with sync_playwright() as pw:
     check('les 2 bonus comptent comme faits', p.locator('.bilan li.faite').count() == 2)
     p.close()
 
+
+    # ── Classe (niveau)
+    p = fresh(ctx, classe=None)
+    check('1re visite : « En quelle classe es-tu ? », sans les étapes', p.locator('.niv').count() == 5 and p.locator('.duree').count() == 0)
+    check('seul le CM2 est ouvert ; CP, CE1, CE2, CM1 : « Bientôt »', p.locator('.niv:not([disabled])').count() == 1 and p.locator('.niv[data-n="cm2"]').is_enabled() and p.locator('.niv[disabled]').count() == 4 and p.locator('.niv[data-n="cm1"]').inner_text().count('Bientôt') == 1)
+    check('titre sans classe tant qu’elle n’est pas choisie', p.title() == 'Je révise, je mémorise')
+    p.screenshot(path=f'{SHOTS}/classe-choix.png', full_page=True)
+    p.click('.niv[data-n="cm2"]')
+    check('CM2 choisi : titre « le CM2 », étapes affichées', p.title() == 'Je révise, je mémorise le CM2' and p.locator('.duree').count() == 4 and 'Ma classe : CM2' in p.locator('.maclasse').inner_text())
+    p.click('#changerNiv')
+    check('« Changer de classe » rouvre le choix, CM2 sélectionné', p.locator('.niv[data-n="cm2"][aria-pressed="true"]').count() == 1)
+    p.click('#garderNiv')
+    check('« Je reste en CM2 » revient à l’accueil', p.locator('.duree').count() == 4)
+    p.reload()
+    check('la classe est retenue', p.locator('.duree').count() == 4 and p.locator('.niv').count() == 0)
+    p.close()
+
+    # Un élève d'avant (sans classe enregistrée) arrive en CM2, avec ses « déjà fait », son menu et son temps.
+    p = ctx.new_page(); watch(p)
+    import json, time
+    vider(p, json.dumps({ 'budget': 10, 'menu': ['histoire|03|reviser'], 'faits': { 'emc|02|reviser': int(time.time() * 1000) - 86400000 } }))
+    p.wait_for_function("() => JSON.parse(localStorage.getItem('cm2-je-revise-v1')).niveau === 'cm2'")
+    check('élève d’avant : directement en CM2, sans choisir', p.locator('.niv').count() == 0 and p.locator('.duree[data-d="10"][aria-pressed="true"]').count() == 1)
+    p.wait_for_selector('.choix li', timeout=30000)
+    check('élève d’avant : son menu est retrouvé', p.locator('.choix li').count() == 1 and 'Histoire' in p.locator('.choix').inner_text())
+    ouvrir(p, 'emc|02|reviser')
+    check('élève d’avant : ses « ✓ déjà fait » sont retrouvés', p.locator('.act[data-cle="emc|02|reviser"] .coche').count() == 1)
+    p.close()
+
+    # Un faux CM1 (Numération seule) publié par le site : il s'ouvre, et ses activités ne se mélangent pas à celles du CM2.
+    import json
+    cat = json.load(open(__file__.rsplit('/', 1)[0] + '/catalogue-test.json'))
+    cm1 = next(n for n in cat['niveaux'] if n['id'] == 'cm1')
+    next(a for m in cm1['matieres'] for a in m['applis'] if a['id'] == 'numeration')['url'] = 'cm1/numeration/'
+    p = ctx.new_page(); watch(p)
+    p.route('**/essai/catalogue.json', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(cat)))
+    vider(p)
+    p.wait_for_selector('.niv[data-n="cm1"]:not([disabled])', timeout=15000)
+    check('faux CM1 publié par le site : le bouton CM1 s’ouvre tout seul', p.locator('.niv:not([disabled])').count() == 2)
+    p.click('.niv[data-n="cm2"]'); p.click('.duree[data-d="10"]')
+    ouvrir(p, 'numeration|1|reviser'); p.click('.act[data-cle="numeration|1|reviser"]')
+    p.click('#changerNiv'); p.click('.niv[data-n="cm1"]')
+    check('CM1 : titre « le CM1 », menu vide (chaque classe a le sien)', p.title() == 'Je révise, je mémorise le CM1' and p.locator('.choix li').count() == 0)
+    p.click('.mhead[data-m="maths"]')
+    p.wait_for_selector('.act[data-cle="numeration@cm1|1|reviser"]', timeout=30000)
+    check('CM1 : seulement Numération, avec des codes à part (« numeration@cm1 »)', p.locator('.mat.ouvert .sd').count() == 1 and p.locator('.act[data-cle^="numeration|"]').count() == 0)
+    p.click('.act[data-cle="numeration@cm1|1|reviser"]')
+    p.click('#lancer')
+    fr = p.frame_locator('#cadre')
+    expect(fr.locator('.prog .tag').first).to_have_text('1 / 8', timeout=15000)
+    check('CM1 : le QCM s’ouvre dans l’appli de CM1', '/essai/cm1/numeration/' in p.locator('#cadre').get_attribute('src'))
+    p.click('#stop'); p.click('#oui'); p.click('#retour')
+    p.click('#changerNiv'); p.click('.niv[data-n="cm2"]')
+    check('retour en CM2 : son menu est retrouvé', p.locator('.choix li').count() == 1 and 'Numération' in p.locator('.choix').inner_text())
+    d = p.evaluate("JSON.parse(localStorage.getItem('cm2-je-revise-v1'))")
+    check('mémoire : « menu » (CM2, nom d’avant) et « menu@cm1 » séparés', d['menu'] == ['numeration|1|reviser'] and d['menu@cm1'] == ['numeration@cm1|1|reviser'])
+    p.close()
+
+    # ── Sécurité du cadre : il ne peut ni changer la page de l'accueil, ni emmener l'élève ailleurs.
+    p = start(['emc|02|reviser', 'histoire|03|reviser'], 10)
+    fr = p.frame_locator('#cadre')
+    expect(fr.locator('.prog .tag').first).to_have_text('1 / 8', timeout=15000)
+    cadre = next(f for f in p.frames if '/essai/cm2/emc/' in f.url)
+    avant = len(errors)
+    try:
+        cadre.evaluate("() => { top.location.href = 'https://example.com/'; }")
+        bloque = False
+    except Exception:
+        bloque = True
+    p.wait_for_timeout(500)
+    check('le cadre ne peut pas changer la page de l’accueil', bloque and p.url.startswith(URL))
+    del errors[avant:]  # le refus du navigateur s'écrit dans la console : c'est voulu
+    cadre.evaluate("() => { location.href = '/essai/'; }")
+    expect(p.locator('.carte h2')).to_contain_text('pas prévue ici', timeout=10000)
+    check('le cadre change de page : il est refermé, message clair', p.locator('#cadre').count() == 0)
+    p.screenshot(path=f'{SHOTS}/session-hors-activite.png')
+    p.click('#continuer')
+    check('« Continuer » passe à l’activité suivante', 'Activité 2 sur 2' in hub_activity(p))
+    p.close()
+
+    # ── Le site unique ne répond pas : derniers chapitres gardés, message clair
+    avant = len(errors)
+    p = fresh(ctx)
+    p.click('.duree[data-d="10"]')
+    p.wait_for_function("() => APPS.every((a) => JSON.parse(localStorage.getItem('cm2-je-revise-v1') || '{}')['chap:' + a])".replace('APPS', str(APPS)), timeout=30000)
+    p.route('**/essai/**', lambda r: r.abort())
+    p.reload()
+    expect(p.locator('.panne')).to_be_visible(timeout=40000)
+    t = p.locator('.panne').inner_text()
+    check('site injoignable : message pour l’élève (connexion, recharger)', 'ne répondent pas' in t and 'Internet' in t and 'Bientôt' not in t)
+    p.click('.mhead[data-m="hge"]'); p.click('.sdhead[data-sd="emc"]')
+    check('site injoignable : les chapitres de la dernière visite restent', p.locator('.chap').count() == 6)
+    p.screenshot(path=f'{SHOTS}/accueil-panne.png', full_page=True)
+    p.close()
+    p = fresh(ctx, classe=None)
+    p.route('**/essai/**', lambda r: r.abort())
+    p.reload(); p.click('.niv[data-n="cm2"]'); p.click('.duree[data-d="10"]')
+    expect(p.locator('.panne')).to_be_visible(timeout=40000)
+    p.click('.mhead[data-m="hge"]')
+    check('1re visite sans site : le CM2 reste proposé, domaines « Pas disponible pour le moment »', 'Pas disponible pour le moment' in p.locator('.mat.ouvert').inner_text())
+    p.close()
+    del errors[avant:]  # site coupé exprès : « Failed to load resource » attendu
+
     # ── Téléphone : aucun débordement horizontal
     m = br.new_context(viewport={'width': 375, 'height': 740}, is_mobile=True, has_touch=True)
-    p = m.new_page(); watch(p); p.goto(URL); p.evaluate('localStorage.clear()'); p.reload()
+    p = m.new_page(); watch(p); vider(p)
+    over = p.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
+    check(f'mobile : choix de la classe sans débordement ({over}px)', over <= 0 and p.locator('.niv').count() == 5)
+    p.screenshot(path=f'{SHOTS}/mobile-classe.png', full_page=True)
+    p.click('.niv[data-n="cm2"]')
     p.click('.duree[data-d="15"]'); ouvrir(p, 'calcul-mental|00|apprendre'); p.click('.act[data-cle="calcul-mental|00|apprendre"]')
     check('mobile : menu en barre fixe en bas', p.locator('#minibarre').is_visible() and p.locator('.monmenu').is_hidden())
     p.click('#voirmenu')

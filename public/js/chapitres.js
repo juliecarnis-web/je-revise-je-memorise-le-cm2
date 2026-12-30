@@ -16,6 +16,9 @@ export const bonusValides = (b) => Array.isArray(b) && b.length <= 30
   && b.every((x) => Array.isArray(x) && x.length === 3 && x.every((v) => typeof v === 'string')
     && /^[a-z0-9-]{1,40}$/i.test(x[0]) && x[1].length > 0 && x[1].length <= 120 && x[2].length <= 300);
 
+/** Un message n'est écouté que s'il vient du cadre ouvert par l'accueil ET de l'adresse exacte du site de l'appli. */
+export const messageOk = (e, fenetre, origine) => !!fenetre && !!origine && e.source === fenetre && e.origin === origine && e.data?.source === 'jrjm';
+
 /** Remet les chapitres gardés lors de la dernière visite. */
 export function depuisMemoire(applis) {
   for (const a of applis) {
@@ -28,7 +31,8 @@ export function depuisMemoire(applis) {
 /** Demande à chaque appli sa liste à jour. onChange(appli) est appelé quand une liste a changé. */
 export function actualiser(applis, { onChange, onEchec } = {}) {
   // Toutes les applis en même temps : une appli qui ne répond pas ne doit pas retarder les autres.
-  const file = applis.filter((a) => a.url);
+  const file = applis.filter((a) => a.url && a.origine && a.demande !== a.url); // une seule demande par visite (et par adresse)
+  for (const a of file) { a.demande = a.url; a.injoignable = false; }
   let enCours = 0;
   const suivant = () => { while (enCours < 12 && file.length) { enCours++; demander(file.shift(), () => { enCours--; suivant(); }); } };
   const demander = (a, fini) => {
@@ -40,19 +44,20 @@ export function actualiser(applis, { onChange, onEchec } = {}) {
     let t = 0;
     const fin = () => { clearTimeout(t); window.removeEventListener('message', ecoute); f.remove(); fini(); };
     const ecoute = (e) => {
-      if (e.source !== f.contentWindow || e.data?.source !== 'jrjm' || e.data.type !== 'catalogue') return;
+      // Seulement le cadre ouvert ici, ET l'adresse exacte du site de l'appli.
+      if (!messageOk(e, f.contentWindow, a.origine) || e.data.type !== 'catalogue') return;
       fin();
       const c = e.data.chapitres;
       if (!valide(c)) { a.echec = !a.chapitres; onEchec?.(a); return; }
       const avant = JSON.stringify([a.chapitres || null, a.bonus || null]);
       a.chapitres = c.map(([id, titre]) => [id, titre]);
       a.bonus = bonusValides(e.data.bonus) ? e.data.bonus.map((b) => [...b]) : [];
-      a.echec = false;
+      a.echec = false; a.joint = true;
       store.set(`chap:${a.id}`, { chapitres: a.chapitres, bonus: a.bonus, le: Date.now() });
       if (JSON.stringify([a.chapitres, a.bonus]) !== avant) onChange?.(a);
     };
     window.addEventListener('message', ecoute);
-    const echec = () => { fin(); a.echec = !a.chapitres; onEchec?.(a); };
+    const echec = () => { fin(); a.echec = !a.chapitres; a.injoignable = true; onEchec?.(a); };
     t = setTimeout(echec, DELAI);
     // Page chargée mais pas de réponse au bout de 4 s : l'appli n'a pas (encore) son mode accueil.
     f.addEventListener('load', () => { clearTimeout(t); t = setTimeout(echec, 4000); });

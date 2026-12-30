@@ -1,7 +1,8 @@
 # Je révise, je mémorise le CM2
 
-Page d’accueil des révisions, pour les devoirs ou le travail en autonomie. Elle regroupe les applis de la classe (Calcul mental, Calcul posé, EMC…) sans les modifier en profondeur.
+Page d’accueil des révisions, pour les devoirs ou le travail en autonomie. Elle regroupe les applis de la classe (Calcul mental, Calcul posé, EMC…), toutes réunies sur le **site unique** `https://ecosysteme-adaptatif-c3.vercel.app/`, sans les modifier.
 
+0. **L’élève choisit sa classe** (« En quelle classe es-tu ? ») : CP, CE1, CE2, CM1 ou CM2. Seules les classes qui ont des applis en ligne sont ouvertes ; les autres sont grisées (« Bientôt »). Le choix est retenu, et « Changer de classe » reste visible sur l’accueil. Un élève qui utilisait déjà l’accueil arrive directement en CM2, sans rien perdre. Ensuite, l’élève ne voit que les applis de sa classe.
 1. **L’élève choisit son temps** : 5, 10, 15 ou 20 minutes.
    À 20 minutes, une **alerte temps d’écran** apparaît. L’élève doit cocher « Je m’engage : pas d’écran jusqu’à … » (heure calculée : fin de la session + 3 heures) avant de pouvoir lancer sa session.
 2. **Il compose son menu**, en accordéon : il ouvre une matière (Français, Maths, Histoire-Géo-EMC, Sciences, Anglais, Bonus), puis un domaine (Calcul mental, Calcul posé, EMC…), présenté dans un cartouche clair à l'intérieur du bandeau de la matière. Pour chaque chapitre, il clique sur 📖 Leçon, ❓ QCM ou ✏️ Exercices. Une seule matière et un seul domaine sont ouverts à la fois ; un domaine seul s'ouvre tout de suite. Les domaines pas encore reliés (Histoire, Géographie) sont marqués « Bientôt ».
@@ -15,26 +16,22 @@ Page d’accueil des révisions, pour les devoirs ou le travail en autonomie. El
 
 Les activités faites sont marquées ✓ dans les listes. Une session interrompue (onglet fermé) peut être reprise.
 
-## Les domaines (état au 25 décembre 2026)
+## Le site unique et les classes
 
-| Matière | Domaine | Adresse | État |
-|---|---|---|---|
-| Français | Orthographe | orthographe-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Français | Étude de la langue | edl-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Français | Vocabulaire | vocabulaire-cm2.vercel.app | mode accueil intégré à l’appli (à déployer) |
-| Français | Compréhension de lecture | lecture-comprehension-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Maths | Calcul mental | calcul-mental-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Maths | Numération | numeration-cm2.vercel.app | mode accueil intégré à l’appli |
-| Maths | Calcul posé | calculs-poses-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Maths | Résolution de problèmes | reso-pb-cm2.vercel.app | mode accueil intégré à l’appli |
-| Maths | Géométrie | geometrie-cm2.vercel.app | mode accueil intégré à l’appli |
-| Maths | Grandeurs et mesures | grandeurs-et-mesures-cm2.vercel.app | mode accueil intégré à l’appli (à déployer) |
-| Histoire · Géo · EMC | Histoire | histoire-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Histoire · Géo · EMC | Géographie | geographie-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Histoire · Géo · EMC | EMC | emc-cm2.vercel.app | mode accueil prêt (zip fourni) |
-| Sciences, Anglais | — | — | bientôt |
+Les applis ne sont plus écrites dans l’accueil : c’est le site unique qui publie la liste de ses classes, de ses matières et de ses applis (`catalogue.json`). L’accueil la lit à chaque ouverture.
+- **`public/js/sites.js`** : une ligne par site. Aujourd’hui, une seule : le site du cycle 3 (CM1-CM2). Le jour où le site du cycle 2 (CE1-CE2) puis celui du CP seront en ligne, ajoute leur adresse, une ligne chacun : leurs classes apparaîtront toutes seules. Si deux sites publient la même classe, c’est le premier de la liste qui compte.
+- Une appli de CM2 s’ouvre à l’adresse `…/cm2/<appli>/` du site (par exemple `https://ecosysteme-adaptatif-c3.vercel.app/cm2/histoire/`). Une appli ou une classe ajoutée sur le site apparaît ici sans rien changer.
+- Le catalogue n’est accepté que s’il a exactement la forme attendue, et seulement avec des adresses du site lui-même (`catalogueOk`, `niveaux.js`). S’il ne répond pas, l’accueil garde la dernière version reçue ; la toute première fois, le CM2 garde ses 13 applis à leur adresse habituelle.
+- Les applis « Bientôt » du catalogue (Dictées, Littérature, Sciences…) ne s’affichent pas. Une appli nouvelle prend sa place dans sa matière, avec les durées par défaut (leçon 4 min, QCM 4 min, exercices 5 min) tant qu’elle n’a pas les siennes dans `catalogue.js`. Une appli de CM1 prend les durées de l’appli de CM2 de même nom.
 
-Une appli en ligne qui n’a pas encore son mode accueil s’affiche « Bientôt disponible ici ». Elle apparaît d’elle-même, avec ses chapitres, dès que son mode accueil est déployé : rien à changer dans l’accueil.
+**Les « déjà fait » sont protégés.** Une activité de CM2 garde son code d’avant (`histoire|03|reviser`) : les « ✓ déjà fait », le menu et la session en cours des élèves restent valables. Une activité d’une autre classe porte le nom de sa classe (`numeration@cm1|04|reviser`), comme dans « Dans ma classe ! » : les deux ne se mélangent jamais. Chaque classe garde son menu (`menu` pour le CM2, comme avant ; `menu@cm1`…).
+
+**Sécurité.**
+- L’accueil n’écoute un message que s’il vient du cadre qu’il a ouvert **et** de l’adresse exacte du site de l’appli (`messageOk`, `chapitres.js`).
+- Le cadre d’une activité ne peut pas changer la page de l’accueil (`sandbox`, sans « allow-top-navigation »). S’il change lui-même de page, il est refermé : « Oups, cette page n’est pas prévue ici », et la session continue. Dans le cadre, l’en-tête et le pied de page de l’appli (🏠 vers l’accueil du site, 🔒 espace enseignant) sont masqués.
+- Si le site ne répond pas, l’accueil garde les derniers chapitres reçus et affiche : « Les révisions ne répondent pas pour le moment. Vérifie que tu es bien connecté à Internet, puis recharge la page… ». Un domaine jamais reçu affiche « Pas disponible pour le moment ».
+
+**Niveaux adaptés.** Les niveaux 1, 2, 3 de « S’entraîner », les « Leçon vue » et la mémoire des questions déjà posées sont gardés par chaque appli, pour une adresse donnée. Au passage au site unique, ils repartent du début (rien n’est effacé dans les anciennes applis).
 
 Durées des exercices (décision du 16 décembre) : 2 exercices en 5 min pour la compréhension, l’histoire, la géographie et l’EMC, ce qui les rend possibles dès une séance de 5 min (sans tâche « J’écris », qui n’arrive qu’au 5e exercice). Orthographe et étude de la langue : 8 exercices en 5 min. Calcul posé : 3 opérations en 6 min. Résolution de problèmes : 2 problèmes en 6 min (4 étapes chacun : schéma, schéma complété, calcul, phrase réponse).
 
@@ -49,11 +46,11 @@ La tuile **Bonus** regroupe les outils « hors progression » de tes applis (tab
 ## Toujours à jour avec tes applis en ligne
 
 L’accueil ne contient **aucune copie** de tes applis : c’est une vitrine filtrée et mise en page de tes applis réellement en ligne.
-- Les activités (leçons, QCM, exercices) s’ouvrent dans ton appli en ligne, à son adresse Vercel. Une nouvelle version de l’appli est visible aussitôt depuis l’accueil.
+- Les activités (leçons, QCM, exercices) s’ouvrent dans ton appli en ligne, sur le site unique. Une nouvelle version de l’appli est visible aussitôt depuis l’accueil.
 - Les **chapitres** viennent aussi de l’appli. À l’ouverture de l’accueil, chaque appli est interrogée en arrière-plan (adresse `…?hub=1#catalogue`). Elle répond avec la liste tirée de son fichier `content/notions.js`. Un chapitre ajouté, renommé ou retiré dans une appli apparaît donc dans l’accueil au déploiement suivant, sans rien modifier d’autre.
 - La dernière liste reçue est gardée dans le navigateur : l’accueil s’affiche tout de suite. Si une appli est momentanément injoignable, ses chapitres restent proposés. La première fois, si l’appli ne répond pas, le domaine affiche « Appli injoignable pour le moment ».
 
-Le catalogue de l’accueil ne garde que tes choix pédagogiques : quelle appli va dans quelle matière, son adresse, les durées, le nombre de questions et ce qu’il faut préparer.
+Le catalogue de l’accueil ne garde que tes choix pédagogiques : quelle appli va dans quelle matière, les durées, le nombre de questions et ce qu’il faut préparer.
 
 Rien n’est envoyé, il n’y a pas de compte et aucune donnée personnelle : tout reste dans le navigateur (`localStorage`, clé `cm2-je-revise-v1`). Les polices sont dans `public/fonts/` (licence OFL) : aucun appel à Google.
 
@@ -83,58 +80,27 @@ Conséquences :
 
 | Fichier | Pour… |
 |---|---|
-| `public/js/adresses.js` | indiquer l’adresse en ligne de chaque appli (**à faire avant de mettre en ligne**) |
-| `public/js/catalogue.js` | ajouter une appli, changer une durée, la couleur ou le logo d’une matière (les chapitres, eux, viennent des applis) |
-| `public/js/bonus.js` | ajouter tes liens Bonus (chant de chorale, vidéo…) : titre, adresse, durée, émoji |
+| `public/js/sites.js` | ajouter un site (cycle 2, CP) : une ligne avec son adresse |
+| `public/js/catalogue.js` | changer une durée, la place, la couleur ou le logo d’une appli ou d’une matière (les applis et les chapitres, eux, viennent du site) |
+| `public/js/bonus.js` | ajouter tes liens Bonus (chant de chorale, vidéo…) : titre, adresse, durée, émoji, et les classes qui le voient |
 
 ### Ajouter une appli plus tard
-1. Dans l’appli : ajouter `public/js/hub.js` (le même fichier pour toutes) et le petit bloc « Démarrage direct depuis l’accueil » dans `app.js` (voir les applis déjà faites). Les prochaines applis que je te ferai l’auront déjà.
-2. Dans l’accueil : ajouter un bloc dans `catalogue.js` (nom, logo, durées) et son adresse dans `adresses.js`. Ses chapitres arrivent tout seuls.
+Rien à faire ici : ajoute-la sur le site unique, avec son `js/hub.js`. Elle apparaît dans l’accueil avec ses chapitres. Pour lui donner ses propres durées ou son logo, ajoute un bloc dans `catalogue.js`.
 
-## Les 8 applis ont été mises à jour (à redéployer)
+## Tester sur ton ordinateur
 
-Chaque appli a reçu un « mode accueil ». Il permet trois choses : démarrer une activité directement, prévenir l’accueil quand elle est finie, et lui envoyer la liste des chapitres. Ce mode est **inactif** quand l’appli est ouverte normalement (en classe, au TNI, espace enseignant : rien ne change).
-
-| Appli | Fichiers modifiés |
-|---|---|
-| Calcul mental | `public/js/hub.js` (nouveau), `public/js/app.js` |
-| Calcul posé | `public/js/hub.js` (nouveau), `public/js/app.js`, `public/js/pose/apprendre.js` |
-| EMC | `public/js/hub.js` (nouveau), `public/js/app.js` |
-| Histoire, Géographie, Orthographe, Étude de la langue, Compréhension | `public/js/hub.js` (nouveau), `public/js/app.js` |
-
-Les tests existants de chaque appli passent toujours.
-
-## Mettre en ligne (GitHub + Vercel)
-
-Les adresses des applis se règlent une seule fois, au moment de mettre l’accueil en ligne, dans cet ordre :
-
-1. **Les 8 applis** : remplace les fichiers modifiés dans chaque dépôt, puis `git add . && git commit -m "Mode accueil" && git push`. Vercel redéploie tout seul.
-2. **L’accueil** : crée un nouveau dépôt GitHub (par exemple `je-revise-cm2`) avec le contenu de ce dossier.
-   ```bash
-   git init && git add . && git commit -m "Je révise, je mémorise le CM2"
-   git branch -M main
-   git remote add origin https://github.com/VOTRE-COMPTE/je-revise-cm2.git
-   git push -u origin main
-   ```
-   Sur vercel.com : **Add New… → Project**, importe le dépôt, puis **Deploy**. Aucun réglage n’est nécessaire : `vercel.json` indique déjà le dossier `public/`.
-3. Les adresses de tes applis sont déjà dans `public/js/adresses.js`. Pour une nouvelle appli, ajoute son adresse Vercel, puis fais un `git push`.
-
-Ensuite, tu n’y touches plus : les adresses Vercel ne changent pas d’un déploiement à l’autre. Chaque `git push` d’une appli met aussi l’accueil à jour, contenus et chapitres compris.
-
-À savoir : quand une appli est ouverte depuis l’accueil, le navigateur peut garder sa progression à part de celle de l’appli ouverte directement. Par exemple, le « niveau adapté » peut repartir de 1 la première fois.
-
-Pour tester sur ton ordinateur : `npm start`, puis http://localhost:8080. L’accueil y interroge tes applis en ligne : seules celles qui ont déjà leur mode accueil déployé affichent leurs chapitres.
+`npm start`, puis http://localhost:8080 : l’accueil y interroge le site unique en ligne.
 
 ## Tests
 
-- `node tests/run.mjs` : logique du temps et contrôle des listes de chapitres reçues, avec 14 tests, dont 2 000 menus proposés vérifiés (toujours dans le temps, jamais vides, sans doublon).
-- `python3 tests/e2e.py URL` : parcours complet dans un navigateur, avec 48 contrôles :
-  - chapitres reçus des 8 applis et gardés en mémoire ;
-  - alerte et engagement à 20 min ;
-  - activités grisées ;
-  - leçon puis QCM de calcul mental, et passage automatique d’une activité à l’autre ;
-  - démarrage direct en calcul posé, EMC, histoire, géographie, orthographe, étude de la langue et compréhension, écran « Prépare-toi » ;
-  - reprise d’une session ;
-  - temps écoulé et écran de fin ;
-  - téléphone sans débordement ;
-  - 0 erreur JavaScript.
+- `node tests/run.mjs` : 24 tests. Logique du temps (dont 2 000 menus proposés vérifiés), listes de chapitres et de bonus reçues, catalogue du site (le vrai accepté, les douteux refusés), les 13 applis de CM2 identiques avec ou sans catalogue, codes des activités par classe, liens bonus par classe, messages acceptés seulement du bon cadre et de la bonne adresse, aucune trace des anciennes adresses.
+- `python3 tests/e2e.py URL` : parcours complet dans un navigateur, avec 77 contrôles, sur un faux site unique placé à une autre adresse que l’accueil (comme en ligne) :
+  - choix de la classe (1re visite, classe retenue, « Changer de classe »), élève d’avant arrivé en CM2 avec ses « déjà fait » et son menu ;
+  - faux CM1 publié par le site : bouton CM1 ouvert tout seul, activités et menu à part ;
+  - chapitres reçus des 13 applis, alerte et engagement à 20 min, activités grisées ;
+  - leçon puis QCM, passage automatique d’une activité à l’autre, démarrage direct dans chaque appli, écran « Prépare-toi », bonus ;
+  - reprise d’une session, temps écoulé, écran de fin ;
+  - cadre qui veut changer la page de l’accueil (refusé) ou changer de page (refermé, la session continue) ;
+  - site injoignable (message, derniers chapitres gardés) ;
+  - téléphone sans débordement, 0 erreur JavaScript.
+- **Essai avec les vraies applis du site unique** (30 décembre 2026, dans un vrai navigateur) : les 133 chapitres des 13 applis, soit 399 activités (leçon : 3 étapes ; QCM et exercices : démarrage direct avec le bon nombre de questions), sans en-tête ni pied de page de l’appli ; les 15 bonus des applis ouverts, et leur lien « ← Accueil » ou « ← Bonus » fait passer à la suite ; « Terminer » fait passer à la suite dans les 13 applis ; menu, session et « ✓ déjà fait » ; téléphone et tablette sans débordement ; depuis l’adresse de « Je révise », messages du site unique reçus et vérifiés (catalogue, fini), contenu du cadre illisible pour l’accueil. Seuls liens vers l’extérieur trouvés : les « Pour aller plus loin » des applis (vidéos, jeux), qui s’ouvrent dans un nouvel onglet, comme avant.

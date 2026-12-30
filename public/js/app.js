@@ -1,9 +1,11 @@
-// Je révise, je mémorise le CM2 — accueil : temps, menu de révisions, session minutée, écran de fin.
-import { MATIERES, TYPES, toutesActivites } from './catalogue.js';
+// Je révise, je mémorise — accueil : classe, temps, menu de révisions, session minutée, écran de fin.
+import { TYPES, toutesActivites, matieresDu, nomNiveau, appliParId } from './catalogue.js';
 import { BONUS } from './bonus.js';
 import * as B from './budget.js';
 import * as store from './store.js';
-import { depuisMemoire, actualiser } from './chapitres.js';
+import { depuisMemoire, actualiser, messageOk } from './chapitres.js';
+import { SITES } from './sites.js';
+import { NIVEAUX, REF, niveauOk, catalogueOk, chargerCatalogue } from './niveaux.js';
 
 const app = document.getElementById('app');
 const $ = (s, r = document) => r.querySelector(s);
@@ -11,37 +13,65 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const BONUS_M = { id: 'bonus', nom: 'Bonus', couleur: '#a66a00', fond: '#fff4d6', icone: 'bonus', applis: [] };
-const APPLIS = MATIERES.flatMap((m) => m.applis).filter((a) => !a.bientot);
-depuisMemoire(APPLIS); // chapitres reçus lors de la dernière visite
-let TOUTES = [], parCle = {};
-function indexer() { TOUTES = toutesActivites(MATIERES, BONUS); parCle = Object.fromEntries(TOUTES.map((a) => [a.cle, a])); }
-indexer();
-const matiere = (id) => (id === 'bonus' ? BONUS_M : MATIERES.find((m) => m.id === id));
-const appli = (id) => MATIERES.flatMap((m) => m.applis).find((a) => a.id === id);
+
+// ───────────────────────────── Classe (niveau) ─────────────────────────────
+// Un élève qui utilisait déjà l'accueil (avant le choix de la classe) était en CM2 : il y reste, sans rien perdre.
+let niveauRetenu = store.get('niveau', null);
+if (!niveauOk(niveauRetenu)) {
+  const ancien = store.get('budget', 0) || store.get('session', null) || (store.get('menu', []) || []).length || Object.keys(store.get('faits', {}) || {}).length || store.get('chap:orthographe', null);
+  niveauRetenu = ancien ? REF : null;
+  if (niveauRetenu) store.set('niveau', niveauRetenu);
+}
+const cleMenu = (n) => (n === REF ? 'menu' : `menu@${n}`); // chaque classe garde son menu ; celui du CM2 garde son nom d'avant
+
+// Catalogues des sites (liste des niveaux et des applis) : la dernière version reçue, puis celle en ligne.
+const CATS = {};
+for (const s of SITES) { const c = store.get(`site:${s.id}`, null); if (catalogueOk(c, s)) CATS[s.id] = c; }
+let PAR_NIVEAU = {}, MAT = [], OUVERTS = [], TOUTES = [], parCle = {};
+function construire() {
+  PAR_NIVEAU = Object.fromEntries(NIVEAUX.map((n) => [n, matieresDu(n, CATS)]));
+  OUVERTS = NIVEAUX.filter((n) => PAR_NIVEAU[n].some((m) => m.applis.length));
+  for (const n of NIVEAUX) depuisMemoire(PAR_NIVEAU[n].flatMap((m) => m.applis).filter((a) => !a.chapitres)); // chapitres reçus lors d'une visite précédente
+  MAT = PAR_NIVEAU[S.niveau] || [];
+  TOUTES = NIVEAUX.flatMap((n) => toutesActivites(PAR_NIVEAU[n], BONUS, n));
+  parCle = Object.fromEntries(TOUTES.map((a) => [a.cle, a]));
+}
+const ici = () => TOUTES.filter((a) => a.niveau === S.niveau); // les activités de la classe choisie
+const applisIci = () => MAT.flatMap((m) => m.applis);
+const matiere = (id) => (id === 'bonus' ? BONUS_M : MAT.find((m) => m.id === id) || NIVEAUX.map((n) => PAR_NIVEAU[n].find((m) => m.id === id)).find(Boolean) || BONUS_M);
+const appli = (id) => appliParId(id);
 const nomAppli = (a) => (a.type === 'lien' ? 'Mes liens' : appli(a.appli).nom);
 const sansNumero = (a) => a.type === 'lien' || a.type === 'bonusapp'; // pas de numéro de chapitre à afficher
 const estBonus = (a) => a.type === 'lien' || a.type === 'bonusapp';
 
 // ───────────────────────────── État ─────────────────────────────
 const S = {
+  niveau: niveauRetenu,                    // classe choisie (null : pas encore choisie)
+  choixNiveau: false,                      // écran « En quelle classe es-tu ? » ouvert
   budget: store.get('budget', 0),
-  menu: (store.get('menu', []) || []).map((c) => parCle[c]).filter(Boolean),
+  menu: [],
   ouverte: store.get('ouverte', null),   // matière dépliée
   sd: store.get('sd', null),             // sous-domaine déplié dans cette matière
   engage: false,                           // case « je m'engage » (alerte temps d'écran)
 };
-S.menu = B.ajuster(S.menu, S.budget || 0);
+construire();
+const menuRetenu = () => B.ajuster((store.get(cleMenu(S.niveau), []) || []).map((c) => parCle[c]).filter((a) => a && a.niveau === S.niveau), S.budget || 0);
+S.menu = menuRetenu();
 
 // Les applis en ligne envoient leurs chapitres à jour : on met l'accueil à jour s'ils ont changé.
 const rafraichir = () => {
-  indexer();
-  if (document.body.classList.contains('en-session') || !$('#matieres')) return;
-  const voulu = (store.get('menu', []) || []).map((c) => parCle[c]).filter(Boolean);
-  S.menu = B.ajuster(voulu, S.budget || 0);
-  matieres(); menu();
+  construire();
+  if (document.body.classList.contains('en-session') || !$('#app .accueil, #app .niveaux')) return;
+  if ($('#app .niveaux')) { if (!$('#app .accueil')) accueil(); return; }
+  S.menu = menuRetenu();
+  panne(); matieres(); menu();
 };
-actualiser(APPLIS, { onChange: rafraichir, onEchec: rafraichir });
-const memoriser = () => { store.set('budget', S.budget); store.set('menu', S.menu.map((a) => a.cle)); store.set('ouverte', S.ouverte); store.set('sd', S.sd); };
+const actualiserIci = () => actualiser(applisIci(), { onChange: rafraichir, onEchec: rafraichir });
+actualiserIci();
+// La liste des niveaux et des applis, à jour : une appli ou un niveau ajouté sur un site apparaît tout seul.
+Promise.all(SITES.map(async (s) => { const c = await chargerCatalogue(s); if (c) { CATS[s.id] = c; store.set(`site:${s.id}`, c); } }))
+  .then(() => { construire(); rafraichir(); actualiserIci(); });
+const memoriser = () => { store.set('budget', S.budget); store.set(cleMenu(S.niveau), S.menu.map((a) => a.cle)); store.set('ouverte', S.ouverte); store.set('sd', S.sd); };
 
 // ───────────────────────────── Icônes ─────────────────────────────
 const SVG = {
@@ -63,18 +93,50 @@ const horloge = (min) => {
 };
 
 // ───────────────────────────── Accueil ─────────────────────────────
+const nomIci = () => (S.niveau ? nomNiveau(S.niveau, CATS) : '');
+function titres() {
+  const t = S.niveau ? `Je révise, je mémorise le ${nomIci()}` : 'Je révise, je mémorise';
+  document.title = t;
+  const em = $('.site-header .brand em'); if (em) em.textContent = S.niveau ? `le ${nomIci()}` : '';
+}
+function choisirNiveau(n) {
+  if (!OUVERTS.includes(n)) return;
+  S.niveau = n; S.choixNiveau = false; store.set('niveau', n);
+  S.ouverte = null; S.sd = null;
+  construire(); S.menu = menuRetenu(); memoriser();
+  actualiserIci();
+  accueil();
+}
+// Étape 0 : « En quelle classe es-tu ? ». Les classes sans appli en ligne sont grisées.
+function ecranNiveaux() {
+  return `<section class="etape niveaux" aria-labelledby="t0">
+      <h2 id="t0">En quelle classe es-tu ?</h2>
+      <div class="nivs" role="group" aria-label="Ma classe">${NIVEAUX.map((n) => { const ok = OUVERTS.includes(n); return `<button type="button" class="niv" data-n="${n}" aria-pressed="${S.niveau === n}" ${ok ? '' : 'disabled'}><b>${esc(nomNiveau(n, CATS))}</b>${ok ? '' : '<span>Bientôt</span>'}</button>`; }).join('')}</div>
+      ${S.niveau ? `<p class="actions"><button type="button" class="btn ghost" id="garderNiv">Je reste en ${esc(nomIci())}</button></p>` : '<p class="vnote">Tu pourras changer de classe plus tard.</p>'}
+    </section>`;
+}
 function accueil() {
   arreterChrono();
   document.body.classList.remove('en-session');
   document.body.classList.add('a-accueil'); // le grand logo remplace la barre du haut
+  titres();
   const enCours = sessionEnCours();
+  const hero = `<section class="hero">
+      <img src="assets/logo.png" alt="Logo Je révise, je mémorise : deux élèves révisent avec des livres, des cartes, un cahier et un ordinateur">
+      <div><h1>Je révise, je mémorise${S.niveau ? ` <em>le ${esc(nomIci())}</em>` : ''}</h1>
+        <p class="lead">Pour mes devoirs ou en autonomie : je choisis mon temps, je compose mon menu, et c’est parti !</p>
+        ${S.niveau && !S.choixNiveau ? `<p class="maclasse">Ma classe : <b>${esc(nomIci())}</b> <button type="button" class="lienbtn" id="changerNiv">Changer de classe</button></p>` : ''}</div>
+    </section>`;
+  if (!S.niveau || S.choixNiveau) {
+    app.innerHTML = hero + ecranNiveaux();
+    $$('.niv').forEach((b) => b.addEventListener('click', () => choisirNiveau(b.dataset.n)));
+    $('#garderNiv')?.addEventListener('click', () => { S.choixNiveau = false; accueil(); });
+    ($('.niv[aria-pressed="true"]') || $('.niv:not([disabled])'))?.focus({ preventScroll: true });
+    return;
+  }
   app.innerHTML = `
     ${enCours ? `<div class="reprise" role="status"><p><b>Tu as une session en cours</b> (${enCours.menu.length} activité${enCours.menu.length > 1 ? 's' : ''}, ${enCours.budget} min).</p><div class="actions"><button class="btn" id="reprendre">Reprendre ma session →</button><button class="btn ghost" id="abandon">Recommencer à zéro</button></div></div>` : ''}
-    <section class="hero">
-      <img src="assets/logo.png" alt="Logo Je révise, je mémorise : deux élèves révisent avec des livres, des cartes, un cahier et un ordinateur">
-      <div><h1>Je révise, je mémorise <em>le CM2</em></h1>
-        <p class="lead">Pour mes devoirs ou en autonomie : je choisis mon temps, je compose mon menu, et c’est parti !</p></div>
-    </section>
+    ${hero}
     <div class="accueil">
       <div class="col">
         <section class="etape" aria-labelledby="t1">
@@ -85,6 +147,7 @@ function accueil() {
         <section class="etape${S.budget ? '' : ' attente'}" id="etape2" aria-labelledby="t2">
           <h2 id="t2"><span class="num" aria-hidden="true">2</span> Compose ton menu</h2>
           <p class="lead">${S.budget ? 'Ouvre une matière, puis un domaine, et choisis tes activités : <b>📖 Leçon</b> (j’apprends), <b>❓ QCM</b> (je révise), <b>✏️ Exercices</b> (je m’entraîne).' : 'Choisis d’abord ton temps (étape 1).'}</p>
+          <div id="panne"></div>
           <div id="matieres" class="matieres"></div>
           <p class="suggest"><button type="button" class="btn ghost" id="suggere" ${S.budget ? '' : 'disabled'}>🎲 Compose mon menu pour moi</button></p>
         </section>
@@ -95,7 +158,8 @@ function accueil() {
       </aside>
     </div>`;
   $$('.duree').forEach((b) => b.addEventListener('click', () => choisirDuree(Number(b.dataset.d))));
-  $('#suggere').addEventListener('click', () => { S.menu = B.suggerer(TOUTES.filter((a) => !estBonus(a)), S.budget, { recentes: store.recentes() }); memoriser(); majTout(); $('#menu').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('#changerNiv').addEventListener('click', () => { S.choixNiveau = true; accueil(); });
+  $('#suggere').addEventListener('click', () => { S.menu = B.suggerer(ici().filter((a) => !estBonus(a)), S.budget, { recentes: store.recentes() }); memoriser(); majTout(); $('#menu').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   $('#fermer').addEventListener('click', () => { document.body.classList.remove('tiroir'); menu(); });
   $('#reprendre')?.addEventListener('click', () => lancer(enCours));
   $('#abandon')?.addEventListener('click', () => { store.set('session', undefined); accueil(); });
@@ -115,7 +179,15 @@ function choisirDuree(d) {
   if (retirees) annonce(`${retirees} activité${retirees > 1 ? 's ont été retirées' : ' a été retirée'} : elle${retirees > 1 ? 's' : ''} ne tenai${retirees > 1 ? 'ent' : 't'} plus dans ${d} minutes.`);
 }
 
-function majTout() { alerteEcran(); matieres(); menu(); }
+function majTout() { alerteEcran(); panne(); matieres(); menu(); }
+
+// Le site des applis ne répond pas : on garde les derniers chapitres reçus, et on le dit simplement.
+function panne() {
+  const z = $('#panne');
+  if (!z) return;
+  const muettes = applisIci().filter((a) => a.injoignable);
+  z.innerHTML = muettes.length ? `<div class="panne" role="status"><span class="aico" aria-hidden="true">📡</span><p><b>Les révisions ne répondent pas pour le moment.</b> Vérifie que tu es bien connecté à Internet, puis recharge la page. Si ça ne marche toujours pas, réessaie un peu plus tard.${muettes.some((a) => a.chapitres) ? ' Tu vois les chapitres de ta dernière visite, mais les activités risquent de ne pas s’ouvrir.' : ''}</p></div>` : '';
+}
 
 // L'alerte « temps d'écran » : au-delà de 15 minutes, l'élève s'engage à 3 heures sans écran.
 function alerteEcran() {
@@ -136,7 +208,7 @@ function alerteEcran() {
 // Une seule matière et un seul domaine ouverts à la fois ; un domaine seul s'ouvre tout de suite.
 const pret = (a) => !a.bientot && a.chapitres?.length;
 const sdLogo = (a, m) => (a.logo ? `<img src="${a.logo}" alt="">` : `<span class="sdlettre" style="background:${m.couleur}">${esc(a.nom.slice(0, 1))}</span>`);
-const sdAttente = (a, m) => `<div class="sd bientot"><div class="sdhead"><span class="sdlogo">${sdLogo(a, m)}</span><span class="sdnom">${esc(a.nom)}</span><span class="sdinfo">${a.echec ? 'Bientôt disponible ici' : 'Chargement des chapitres…'}</span></div></div>`;
+const sdAttente = (a, m) => `<div class="sd bientot"><div class="sdhead"><span class="sdlogo">${sdLogo(a, m)}</span><span class="sdnom">${esc(a.nom)}</span><span class="sdinfo">${a.echec ? 'Pas disponible pour le moment' : 'Chargement des chapitres…'}</span></div></div>`;
 const compte = (n) => (n ? `<span class="compte">${n} choisie${n > 1 ? 's' : ''}</span>` : '');
 function matieres(focus) {
   const z = $('#matieres');
@@ -163,22 +235,23 @@ function matieres(focus) {
   const corps = (m) => {
     if (m.id === 'bonus') {
       // Les bonus des applis (mode libre, hors progression), classés par matière puis par domaine.
-      const groupes = MATIERES.map((mt) => ({ mt, apps: mt.applis.filter((a) => !a.bientot && a.bonus?.length) })).filter((g) => g.apps.length);
+      const groupes = MAT.map((mt) => ({ mt, apps: mt.applis.filter((a) => !a.bientot && a.bonus?.length) })).filter((g) => g.apps.length);
       let h = groupes.length ? '<p class="vnote">Des outils pour manipuler librement, en dehors des chapitres. Quand tu as fini, clique sur « J’ai fini ».</p>' : '';
       for (const { mt, apps } of groupes) {
         h += `<div class="bgroupe" style="--c:${mt.couleur};--f:${mt.fond}"><h4 class="bmat">${esc(mt.nom)}</h4>${apps.map((a) => `<div class="sd ouvert"><div class="sdhead"><span class="sdlogo">${sdLogo(a, mt)}</span><span class="sdnom">${esc(a.nom)}</span></div>
           <ul class="chaps">${a.bonus.map(([id, titre, texte]) => `<li class="chap"><span class="cnum" aria-hidden="true">⭐</span><span class="ctitre">${esc(titre)}${texte ? `<small>${esc(texte)}</small>` : ''}</span><span class="acts">${bouton(parCle[`${a.id}|${id}|bonusapp`], 'Bonus')}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
       }
-      if (BONUS.length) h += `<div class="bgroupe"><h4 class="bmat">Mes liens</h4><p class="vnote">Les liens s’ouvrent dans un nouvel onglet.</p><ul class="chaps">${BONUS.map((b) => `<li class="chap"><span class="cnum" aria-hidden="true">${b.ico || '🔗'}</span><span class="ctitre">${esc(b.titre)}${b.info ? `<small>${esc(b.info)}</small>` : ''}</span><span class="acts">${bouton(parCle[`bonus|${b.id}|lien`], 'Ajouter')}</span></li>`).join('')}</ul></div>`;
+      const liens = BONUS.filter((b) => !b.niveaux || b.niveaux.includes(S.niveau));
+      if (liens.length) h += `<div class="bgroupe"><h4 class="bmat">Mes liens</h4><p class="vnote">Les liens s’ouvrent dans un nouvel onglet.</p><ul class="chaps">${liens.map((b) => `<li class="chap"><span class="cnum" aria-hidden="true">${b.ico || '🔗'}</span><span class="ctitre">${esc(b.titre)}${b.info ? `<small>${esc(b.info)}</small>` : ''}</span><span class="acts">${bouton(parCle[`bonus|${b.id}|lien`], 'Ajouter')}</span></li>`).join('')}</ul></div>`;
       return h || '<p class="vide">Pas encore de bonus : il en arrivera bientôt.</p>';
     }
     if (!m.applis.length) return `<p class="vide">Bientôt ! Les révisions de ${esc(m.nom.toLowerCase())} arrivent.</p>`;
     return m.applis.map((a) => domaine(m, a)).join('');
   };
-  z.innerHTML = [...MATIERES, BONUS_M].map((m) => {
+  z.innerHTML = [...MAT, BONUS_M].map((m) => {
     const ouvert = S.budget && S.ouverte === m.id, n = S.menu.filter((a) => (m.id === 'bonus' ? estBonus(a) : a.matiere === m.id && !estBonus(a))).length;
     const prets = m.applis.filter((a) => !a.bientot);
-    const nbBonus = TOUTES.filter(estBonus).length;
+    const nbBonus = ici().filter(estBonus).length;
     const sous = m.id === 'bonus' ? (nbBonus ? `${nbBonus} outil${nbBonus > 1 ? 's' : ''} à manipuler librement` : 'Bientôt') : m.applis.length ? m.applis.map((a) => esc(a.nom) + (a.bientot ? ' (bientôt)' : '')).join(' · ') : 'Bientôt';
     return `<section class="mat${ouvert ? ' ouvert' : ''}${!prets.length && m.id !== 'bonus' ? ' vide-m' : ''}" style="--c:${m.couleur};--f:${m.fond}">
       <button type="button" class="mhead" data-m="${m.id}" aria-expanded="${!!ouvert}" ${S.budget ? '' : 'disabled'}>
@@ -205,7 +278,7 @@ function matieres(focus) {
 function menu() {
   const z = $('#menu');
   if (!z) return;
-  const tot = B.total(S.menu), libre = B.reste(S.menu, S.budget), plus = TOUTES.some((a) => a.min <= libre);
+  const tot = B.total(S.menu), libre = B.reste(S.menu, S.budget), plus = ici().some((a) => a.min <= libre);
   const liste = B.ordonner(S.menu);
   const bloque = !S.menu.length || (B.alerte(S.budget) && !S.engage);
   z.innerHTML = !S.budget ? '<p class="vnote">Ton menu apparaîtra ici.</p>' : `
@@ -229,7 +302,7 @@ function menu() {
   $$('.suppr', z).forEach((b) => b.addEventListener('click', () => { S.menu = S.menu.filter((a) => a.cle !== b.dataset.cle); memoriser(); matieres(); menu(); }));
   const go = () => {
     document.body.classList.remove('tiroir');
-    const sess = { budget: S.budget, menu: B.ordonner(S.menu).map((a) => a.cle), etats: [], i: 0, debut: Date.now(), ecoule: false };
+    const sess = { niveau: S.niveau, budget: S.budget, menu: B.ordonner(S.menu).map((a) => a.cle), etats: [], i: 0, debut: Date.now(), ecoule: false };
     store.set('session', sess);
     lancer(sess);
   };
@@ -255,6 +328,8 @@ function sessionEnCours() {
   return menu.length ? { ...s, menu: s.menu } : null;
 }
 
+// Ce que le cadre d'une activité a le droit de faire : tout ce dont l'appli a besoin, sauf changer la page de l'accueil.
+const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
 let tick = 0;
 const arreterChrono = () => { clearInterval(tick); tick = 0; window.removeEventListener('message', surMessage); };
 let surMessage = () => {};
@@ -291,8 +366,19 @@ function lancer(sess) {
     $('#suivant').addEventListener('click', () => suivante(sess.etats[sess.i] ? null : a.type === 'bonusapp' ? 'faite' : 'passee'));
     $('#stop').addEventListener('click', confirmerArret);
     const scene = $('#scene');
+    // Le cadre ne peut pas emmener l'élève ailleurs que dans l'activité : il ne peut pas changer la page de l'accueil (sandbox),
+    // et s'il change lui-même de page (2e chargement), il est refermé et la session continue.
     const cadre = () => {
-      scene.innerHTML = `<iframe id="cadre" title="${esc(TYPES[a.type].nom)} : ${esc(a.titre)}" src="${esc(B.adresseActivite(ap, a))}" allow="autoplay; fullscreen"></iframe>`;
+      scene.innerHTML = `<iframe id="cadre" title="${esc(TYPES[a.type].nom)} : ${esc(a.titre)}" src="${esc(B.adresseActivite(ap, a))}" allow="autoplay; fullscreen; focus-without-user-activation" sandbox="${SANDBOX}"></iframe>`;
+      let charges = 0;
+      $('#cadre').addEventListener('load', () => { if (++charges > 1) horsActivite(); });
+    };
+    const horsActivite = () => {
+      scene.innerHTML = `<div class="carte"><div class="gros" aria-hidden="true">🧭</div><h2>Oups, cette page n’est pas prévue ici.</h2>
+        <p>Ce n’est pas grave ! Ta session continue avec l’activité suivante.</p>
+        <button type="button" class="btn big" id="continuer">Continuer →</button></div>`;
+      $('#continuer').addEventListener('click', () => suivante(sess.etats[sess.i] || 'passee'));
+      $('#continuer').focus();
     };
     if (a.type === 'entrainer') {
       scene.innerHTML = `<div class="carte"><div class="gros" aria-hidden="true">✏️</div><h2>Prépare-toi !</h2>
@@ -344,8 +430,9 @@ function lancer(sess) {
 
   // L'appli prévient quand l'élève a cliqué sur « Terminer » (voir hub.js dans chaque appli).
   surMessage = (e) => {
-    const cadre = $('#cadre');
-    if (!cadre || e.source !== cadre.contentWindow || e.data?.source !== 'jrjm') return;
+    const cadre = $('#cadre'), ap = appli(acts[sess.i]?.appli);
+    // Seulement le cadre de l'activité en cours, ET l'adresse exacte du site de son appli.
+    if (!cadre || !messageOk(e, cadre.contentWindow, ap?.origine)) return;
     if (e.data.type === 'fini') suivante('faite');
   };
   window.addEventListener('message', surMessage);

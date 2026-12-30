@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "site": "cycle3",
+ "nom": "Écosystème DMC! Cycle 3",
+ "coffreCommun": true,
+ "niveaux": [
+  {
+   "id": "cm1",
+   "nom": "CM1",
+   "couleur": "#0f766e",
+   "missions": null,
+   "matieres": [
+    {
+     "nom": "Français",
+     "couleur": "#1f4fbf",
+     "applis": [
+      {
+       "id": "dictees",
+       "nom": "Dictées",
+       "logo": "logos/dictees.png",
+       "url": null
+      },
+      {
+       "id": "edl",
+       "nom": "Étude de la langue",
+       "logo": "logos/edl.png",
+       "url": null
+      },
+      {
+       "id": "orthographe",
+       "nom": "Orthographe",
+       "logo": "logos/orthographe.png",
+       "url": null
+      },
+      {
+       "id": "vocabulaire",
+       "nom": "Vocabulaire",
+       "logo": "logos/vocabulaire.png",
+       "url": null
+      },
+      {
+       "id": "comprehension",
+       "nom": "Compréhension",
+       "logo": "logos/comprehension.png",
+       "url": null
+      },
+      {
+       "id": "litterature",
+       "nom": "Littérature",
+       "logo": "logos/litterature.png",
+       "url": null
+      }
+     ]
+    },
+    {
+     "nom": "Mathématiques",
+     "couleur": "#c62828",
+     "applis": [
+      {
+       "id": "calcul-mental",
+       "nom": "Calcul mental",
+       "logo": "logos/calcul-mental.png",
+       "url": null
+      },
+      {
+       "id": "numeration",
+       "nom": "Numération",
+       "logo": "logos/numeration.png",
+       "url": null
+      },
+      {
+       "id": "calcul-pose",
+       "nom": "Calcul posé",
+       "logo": "logos/calcul-pose.png",
+       "url": null
+      },
+      {
+       "id": "problemes",
+       "nom": "Résolution de problèmes",
+       "logo": "logos/problemes.png",
+       "url": null
+      },
+      {
+       "id": "geometrie",
+       "nom": "Géométrie",
+       "logo": "logos/geometrie.png",
+       "url": null
+      },
+      {
+       "id": "grandeurs",
+       "nom": "Grandeurs et mesures",
+       "logo": "logos/grandeurs.png",
+       "url": null
+      }
+     ]
+    },
+    {
+     "nom": "Matières à faible horaire",
+     "couleur": "#2e7d32",
+     "applis": [
+      {
+       "id": "histoire",
+       "nom": "Histoire",
+       "logo": "logos/histoire.png",
+       "url": null
+      },
+      {
+       "id": "geographie",
+       "nom": "Géographie",
+       "logo": "logos/geographie.png",
+       "url": null
+      },
+      {
+       "id": "emc",
+       "nom": "EMC",
+       "logo": "logos/emc.png",
+       "url": null
+      },
+      {
+       "id": "sciences",
+       "nom": "Sciences et technologies",
+       "logo": "logos/sciences.png",
+       "url": null
+      },
+      {
+       "id": "anglais",
+       "nom": "Anglais",
+       "logo": "logos/anglais.png",
+       "url": null
+      },
+      {
+       "id": "musique",
+       "nom": "Musique & chants",
+       "logo": "logos/musique.png",
+       "url": null
+      },
+      {
+       "id": "histoire-des-arts",
+       "nom": "Histoire des arts",
+       "logo": "logos/histoire-des-arts.png",
+       "url": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cm2",
+   "nom": "CM2",
+   "couleur": "#6a3fb5",
+   "missions": "cm2/missions/",
+   "matieres": [
+    {
+     "nom": "Français",
+     "couleur": "#1f4fbf",
+     "applis": [
+      {
+       "id": "dictees",
+       "nom": "Dictées",
+       "logo": "logos/dictees.png",
+       "url": null
+      },
+      {
+       "id": "edl",
+       "nom": "Étude de la langue",
+       "logo": "logos/edl.png",
+       "url": "cm2/edl/"
+      },
+      {
+       "id": "orthographe",
+       "nom": "Orthographe",
+       "logo": "logos/orthographe.png",
+       "url": "cm2/orthographe/"
+      },
+      {
+       "id": "vocabulaire",
+       "nom": "Vocabulaire",
+       "logo": "logos/vocabulaire.png",
+       "url": "cm2/vocabulaire/"
+      },
+      {
+       "id": "comprehension",
+       "nom": "Compréhension",
+       "logo": "logos/comprehension.png",
+       "url": "cm2/comprehension/"
+      },
+      {
+       "id": "litterature",
+       "nom": "Littérature",
+       "logo": "logos/litterature.png",
+       "url": null
+      }
+     ]
+    },
+    {
+     "nom": "Mathématiques",
+     "couleur": "#c62828",
+     "applis": [
+      {
+       "id": "calcul-mental",
+       "nom": "Calcul mental",
+       "logo": "logos/calcul-mental.png",
+       "url": "cm2/calcul-mental/"
+      },
+      {
+       "id": "numeration",
+       "nom": "Numération",
+       "logo": "logos/numeration.png",
+       "url": "cm2/numeration/"
+      },
+      {
+       "id": "calcul-pose",
+       "nom": "Calcul posé",
+       "logo": "logos/calcul-pose.png",
+       "url": "cm2/calcul-pose/"
+      },
+      {
+       "id": "problemes",
+       "nom": "Résolution de problèmes",
+       "logo": "logos/problemes.png",
+       "url": "cm2/problemes/"
+      },
+      {
+       "id": "geometrie",
+       "nom": "Géométrie",
+       "logo": "logos/geometrie.png",
+       "url": "cm2/geometrie/"
+      },
+      {
+       "id": "grandeurs",
+       "nom": "Grandeurs et mesures",
+       "logo": "logos/grandeurs.png",
+       "url": "cm2/grandeurs/"
+      }
+     ]
+    },
+    {
+     "nom": "Matières à faible horaire",
+     "couleur": "#2e7d32",
+     "applis": [
+      {
+       "id": "histoire",
+       "nom": "Histoire",
+       "logo": "logos/histoire.png",
+       "url": "cm2/histoire/"
+      },
+      {
+       "id": "geographie",
+       "nom": "Géographie",
+       "logo": "logos/geographie.png",
+       "url": "cm2/geographie/"
+      },
+      {
+       "id": "emc",
+       "nom": "EMC",
+       "logo": "logos/emc.png",
+       "url": "cm2/emc/"
+      },
+      {
+       "id": "sciences",
+       "nom": "Sciences et technologies",
+       "logo": "logos/sciences.png",
+       "url": null
+      },
+      {
+       "id": "anglais",
+       "nom": "Anglais",
+       "logo": "logos/anglais.png",
+       "url": null
+      },
+      {
+       "id": "musique",
+       "nom": "Musique & chants",
+       "logo": "logos/musique.png",
+       "url": null
+      },
+      {
+       "id": "histoire-des-arts",
+       "nom": "Histoire des arts",
+       "logo": "logos/histoire-des-arts.png",
+       "url": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

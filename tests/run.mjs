@@ -1,9 +1,11 @@
 // Tests de la logique « budget temps » et du catalogue : node tests/run.mjs
 import assert from 'node:assert/strict';
-import { MATIERES, toutesActivites } from '../public/js/catalogue.js';
+import { MATIERES, MODELE, toutesActivites, matieresDu, niveauxOuverts, nomNiveau, PROFIL_DEFAUT } from '../public/js/catalogue.js';
+import { SITES } from '../public/js/sites.js';
+import { NIVEAUX, REF, cleAppli, baseDe, niveauDe, catalogueOk } from '../public/js/niveaux.js';
 import { BONUS } from '../public/js/bonus.js';
 import * as B from '../public/js/budget.js';
-import { valide, bonusValides } from '../public/js/chapitres.js';
+import { valide, bonusValides, messageOk } from '../public/js/chapitres.js';
 import { convertir } from '../public/js/store.js';
 import { readFileSync } from 'node:fs';
 
@@ -16,11 +18,12 @@ const t = (nom, f) => { f(); n++; console.log('✓', nom); };
 const acts = toutesActivites(MATIERES, BONUS);
 const seed = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
-t('catalogue : clés uniques, durées positives, adresses présentes', () => {
+t('catalogue : clés uniques, durées positives, adresses sur le site unique', () => {
   assert.equal(new Set(acts.map((a) => a.cle)).size, acts.length);
   for (const a of acts) assert.ok(a.min > 0 && Number.isInteger(a.min), a.cle);
   for (const m of MATIERES) for (const ap of m.applis.filter((x) => !x.bientot)) {
-    assert.match(ap.url, /^https:\/\/[a-z0-9-]+\.vercel\.app\/$/, ap.id);
+    assert.equal(ap.url, `https://ecosysteme-adaptatif-c3.vercel.app/cm2/${ap.id}/`, ap.id);
+    assert.equal(ap.origine, 'https://ecosysteme-adaptatif-c3.vercel.app', ap.id);
     for (const ty of ['apprendre', 'reviser', 'entrainer']) assert.ok(ap.activites[ty]?.min > 0, `${ap.id} ${ty}`);
     if (ap.chapitres) assert.equal(new Set(ap.chapitres.map((c) => c[0])).size, ap.chapitres.length, ap.id);
   }
@@ -151,6 +154,100 @@ t('anciens codes de Compréhension (01 à 08 → 0 à 7) : menu, session, « dé
   assert.deepEqual([d['chap:comprehension'].chapitres, d['chap:histoire'].chapitres], [[['0', 'A'], ['7', 'H']], [['01', 'B']]]);
   assert.equal(convertir(d), false, 'une seconde fois ne change rien');
   assert.equal(convertir({}), false);
+});
+
+
+// ─────────── Site unique et niveaux ───────────
+const CAT = JSON.parse(readFileSync(new URL('./catalogue-test.json', import.meta.url))); // copie du catalogue.json du site unique
+const SITE = SITES[0];
+const copie = (o) => JSON.parse(JSON.stringify(o));
+
+t('une seule adresse de site, et plus aucune trace des anciennes applis', () => {
+  assert.deepEqual(SITES, [{ id: 'cycle3', url: 'https://ecosysteme-adaptatif-c3.vercel.app/' }]);
+  const src = ['catalogue.js', 'app.js', 'budget.js', 'chapitres.js', 'sites.js', 'niveaux.js', 'bonus.js', 'store.js'].map((f) => readFileSync(new URL(`../public/js/${f}`, import.meta.url), 'utf8')).join('\n');
+  for (const vieux of ['orthographe-cm2', 'edl-cm2', 'vocabulaire-cm2', 'lecture-comprehension', 'calcul-mental-cm2', 'calculs-poses', 'reso-pb', 'numeration-cm2', 'geometrie-cm2', 'grandeurs-et-mesures-cm2', 'histoire-cm2', 'geographie-cm2', 'emc-cm2', 'adresses.js']) assert.ok(!src.includes(vieux), vieux);
+});
+
+t('catalogue du site : le vrai est accepté, un catalogue douteux est refusé', () => {
+  assert.ok(catalogueOk(CAT, SITE));
+  const mauvais = [
+    (c) => { c.site = 'autre'; }, (c) => { c.v = 2; }, (c) => { c.niveaux[1].id = 'cm3'; },
+    (c) => { c.niveaux[1].matieres[0].applis[1].url = 'https://pirate.example/'; },
+    (c) => { c.niveaux[1].matieres[0].applis[1].url = '//pirate.example/'; },
+    (c) => { c.niveaux[1].matieres[0].applis[1].url = '../../x/'; },
+    (c) => { c.niveaux[1].matieres[0].applis[1].url = 'cm2/edl'; },
+    (c) => { c.niveaux[1].matieres[0].applis[1].id = '<img>'; },
+    (c) => { c.niveaux[1].matieres[0].applis[1].logo = 'javascript:alert(1)'; },
+    (c) => { c.niveaux[1].matieres[0].couleur = 'red'; },
+    (c) => { c.niveaux = 'x'; },
+  ];
+  for (const f of mauvais) { const c = copie(CAT); f(c); assert.ok(!catalogueOk(c, SITE), f.toString()); }
+  assert.ok(!catalogueOk(null, SITE) && !catalogueOk('{}', SITE));
+});
+
+t('CM2 : le catalogue du site donne exactement les 13 applis d’avant, dans le même ordre, aux mêmes codes', () => {
+  const avec = matieresDu('cm2', { cycle3: CAT }), sans = matieresDu('cm2', {});
+  const vue = (g) => g.map((m) => [m.id, m.nom, m.applis.map((a) => [a.id, a.nom, a.url, a.logo, JSON.stringify(a.activites)])]);
+  assert.deepEqual(vue(avec), vue(sans));
+  assert.deepEqual(avec.map((m) => m.id), ['francais', 'maths', 'hge', 'sciences', 'anglais']);
+  assert.deepEqual(avec.flatMap((m) => m.applis.map((a) => a.id)), MODELE.flatMap((m) => m.applis.map((a) => a.id)));
+  // les applis « Bientôt » du catalogue (dictées, littérature, sciences…) ne s'affichent pas
+  assert.ok(!avec.flatMap((m) => m.applis).some((a) => ['dictees', 'litterature', 'sciences', 'anglais', 'musique'].includes(a.id)));
+});
+
+t('niveaux : seuls ceux qui ont des applis sont ouverts ; le CM2 l’est même sans catalogue', () => {
+  assert.deepEqual(niveauxOuverts({ cycle3: CAT }), ['cm2']);
+  assert.deepEqual(niveauxOuverts({}), ['cm2']);
+  assert.equal(nomNiveau('cm2', { cycle3: CAT }), 'CM2');
+  assert.equal(nomNiveau('ce1', {}), 'CE1');
+  assert.deepEqual(NIVEAUX, ['cp', 'ce1', 'ce2', 'cm1', 'cm2']);
+});
+
+t('codes des activités : CM2 inchangé, les autres niveaux à part (« numeration@cm1 »)', () => {
+  assert.equal(cleAppli('numeration', REF), 'numeration');
+  assert.equal(cleAppli('numeration', 'cm1'), 'numeration@cm1');
+  assert.equal(baseDe('numeration@cm1'), 'numeration');
+  assert.equal(niveauDe('numeration'), 'cm2');
+  const c = copie(CAT);
+  const cm1 = c.niveaux.find((n) => n.id === 'cm1');
+  cm1.matieres[1].applis.find((a) => a.id === 'numeration').url = 'cm1/numeration/';
+  cm1.matieres[0].applis.find((a) => a.id === 'dictees').url = 'cm1/dictees/';
+  assert.deepEqual(niveauxOuverts({ cycle3: c }), ['cm1', 'cm2']);
+  const m1 = matieresDu('cm1', { cycle3: c });
+  const num = m1.flatMap((m) => m.applis).find((a) => a.id === 'numeration@cm1');
+  assert.equal(num.url, 'https://ecosysteme-adaptatif-c3.vercel.app/cm1/numeration/');
+  assert.equal(num.nom, 'Numération');
+  assert.deepEqual(num.activites, MATIERES[1].applis.find((a) => a.id === 'numeration').activites, 'mêmes durées qu’en CM2');
+  const dict = m1.flatMap((m) => m.applis).find((a) => a.id === 'dictees@cm1');
+  assert.equal(dict.activites, PROFIL_DEFAUT, 'appli inconnue : durées par défaut');
+  assert.equal(m1.find((m) => m.applis.includes(dict)).id, 'francais');
+  num.chapitres = [['04', 'Les grands nombres']];
+  const a1 = toutesActivites(m1, BONUS, 'cm1');
+  assert.ok(a1.some((a) => a.cle === 'numeration@cm1|04|reviser' && a.niveau === 'cm1'));
+  // le même chapitre en CM2 garde son code d'avant : les deux ne se mélangent pas
+  const a2 = toutesActivites(matieresDu('cm2', { cycle3: c }), BONUS, 'cm2');
+  assert.ok(a2.every((a) => !a.cle.includes('@')));
+  assert.ok(!a2.some((a) => a.cle === 'numeration@cm1|04|reviser'));
+});
+
+t('liens bonus : seulement pour les classes prévues (les chants : CM1 et CM2)', () => {
+  const vus = (n) => toutesActivites([], BONUS, n).map((a) => a.cle);
+  assert.deepEqual(vus('cm2'), ['bonus|chants|lien']);
+  assert.deepEqual(vus('cm1'), ['bonus|chants|lien']);
+  assert.deepEqual(vus('ce1'), []);
+  assert.deepEqual(toutesActivites([], [{ id: 'x', titre: 'X', url: 'https://x.fr', min: 3 }], 'cp').length, 1, 'sans « niveaux » : toutes les classes');
+});
+
+t('messages : seulement du cadre attendu ET de l’adresse exacte du site unique', () => {
+  const cadre = {}, autre = {}, O = 'https://ecosysteme-adaptatif-c3.vercel.app';
+  const m = (source, origin, data = { source: 'jrjm', type: 'fini' }) => ({ source, origin, data });
+  assert.ok(messageOk(m(cadre, O), cadre, O));
+  assert.ok(!messageOk(m(autre, O), cadre, O), 'autre cadre');
+  assert.ok(!messageOk(m(cadre, 'https://pirate.vercel.app'), cadre, O), 'autre site');
+  assert.ok(!messageOk(m(cadre, 'https://ecosysteme-adaptatif-c3.vercel.app.pirate.fr'), cadre, O));
+  assert.ok(!messageOk(m(cadre, 'http://ecosysteme-adaptatif-c3.vercel.app'), cadre, O), 'http');
+  assert.ok(!messageOk(m(cadre, O, { type: 'fini' }), cadre, O), 'sans « jrjm »');
+  assert.ok(!messageOk(m(cadre, O), null, O) && !messageOk(m(cadre, O), cadre, undefined));
 });
 
 console.log(`\n${n} tests réussis.`);
