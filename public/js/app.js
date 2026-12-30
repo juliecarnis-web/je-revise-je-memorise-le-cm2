@@ -30,7 +30,7 @@ for (const s of SITES) { const c = store.get(`site:${s.id}`, null); if (catalogu
 let PAR_NIVEAU = {}, MAT = [], OUVERTS = [], TOUTES = [], parCle = {};
 function construire() {
   PAR_NIVEAU = Object.fromEntries(NIVEAUX.map((n) => [n, matieresDu(n, CATS)]));
-  OUVERTS = NIVEAUX.filter((n) => PAR_NIVEAU[n].some((m) => m.applis.length));
+  OUVERTS = NIVEAUX.filter((n) => PAR_NIVEAU[n].some((m) => m.applis.some((x) => !x.bientot)));
   for (const n of NIVEAUX) depuisMemoire(PAR_NIVEAU[n].flatMap((m) => m.applis).filter((a) => !a.chapitres)); // chapitres reçus lors d'une visite précédente
   MAT = PAR_NIVEAU[S.niveau] || [];
   TOUTES = NIVEAUX.flatMap((n) => toutesActivites(PAR_NIVEAU[n], BONUS, n));

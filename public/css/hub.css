@@ -256,3 +256,6 @@ body.en-session main { max-width: none; padding: 0; }
 .panne { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border: 2px solid var(--orange); border-radius: 14px; background: #fff6ea; }
 .panne .aico { font-size: 1.8rem; line-height: 1; }
 .panne p { margin: 0; }
+
+/* Applis « Bientôt » publiées par le site : logo en gris, comme sur l'écosystème */
+.sd.bientot .sdlogo img, .mat.vide-m .mico img { filter: grayscale(1); }

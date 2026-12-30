@@ -1,4 +1,4 @@
-# Je révise, je mémorise le CM2
+# Je révise, je mémorise
 
 Page d’accueil des révisions, pour les devoirs ou le travail en autonomie. Elle regroupe les applis de la classe (Calcul mental, Calcul posé, EMC…), toutes réunies sur le **site unique** `https://ecosysteme-adaptatif-c3.vercel.app/`, sans les modifier.
 
@@ -22,7 +22,8 @@ Les applis ne sont plus écrites dans l’accueil : c’est le site unique qui p
 - **`public/js/sites.js`** : une ligne par site. Aujourd’hui, une seule : le site du cycle 3 (CM1-CM2). Le jour où le site du cycle 2 (CE1-CE2) puis celui du CP seront en ligne, ajoute leur adresse, une ligne chacun : leurs classes apparaîtront toutes seules. Si deux sites publient la même classe, c’est le premier de la liste qui compte.
 - Une appli de CM2 s’ouvre à l’adresse `…/cm2/<appli>/` du site (par exemple `https://ecosysteme-adaptatif-c3.vercel.app/cm2/histoire/`). Une appli ou une classe ajoutée sur le site apparaît ici sans rien changer.
 - Le catalogue n’est accepté que s’il a exactement la forme attendue, et seulement avec des adresses du site lui-même (`catalogueOk`, `niveaux.js`). S’il ne répond pas, l’accueil garde la dernière version reçue ; la toute première fois, le CM2 garde ses 13 applis à leur adresse habituelle.
-- Les applis « Bientôt » du catalogue (Dictées, Littérature, Sciences…) ne s’affichent pas. Une appli nouvelle prend sa place dans sa matière, avec les durées par défaut (leçon 4 min, QCM 4 min, exercices 5 min) tant qu’elle n’a pas les siennes dans `catalogue.js`. Une appli de CM1 prend les durées de l’appli de CM2 de même nom.
+- Les applis « Bientôt » du catalogue (Dictées, Littérature, Sciences, Anglais, Musique, Histoire des arts) s’affichent grisées, avec « Bientôt ! », comme sur l’écosystème : on ne peut pas encore les choisir. Musique et Histoire des arts sont rangées dans une matière « Arts ».
+- Les logos des applis sont ceux publiés par le site (les mêmes que sur l’écosystème) ; l’accueil garde les siens seulement si le catalogue n’a jamais pu être lu. Une appli nouvelle prend sa place dans sa matière, avec les durées par défaut (leçon 4 min, QCM 4 min, exercices 5 min) tant qu’elle n’a pas les siennes dans `catalogue.js`. Une appli de CM1 prend les durées de l’appli de CM2 de même nom.
 
 **Les « déjà fait » sont protégés.** Une activité de CM2 garde son code d’avant (`histoire|03|reviser`) : les « ✓ déjà fait », le menu et la session en cours des élèves restent valables. Une activité d’une autre classe porte le nom de sa classe (`numeration@cm1|04|reviser`), comme dans « Dans ma classe ! » : les deux ne se mélangent jamais. Chaque classe garde son menu (`menu` pour le CM2, comme avant ; `menu@cm1`…).
 
@@ -93,10 +94,11 @@ Rien à faire ici : ajoute-la sur le site unique, avec son `js/hub.js`. Elle app
 
 ## Tests
 
-- `node tests/run.mjs` : 24 tests. Logique du temps (dont 2 000 menus proposés vérifiés), listes de chapitres et de bonus reçues, catalogue du site (le vrai accepté, les douteux refusés), les 13 applis de CM2 identiques avec ou sans catalogue, codes des activités par classe, liens bonus par classe, messages acceptés seulement du bon cadre et de la bonne adresse, aucune trace des anciennes adresses.
-- `python3 tests/e2e.py URL` : parcours complet dans un navigateur, avec 77 contrôles, sur un faux site unique placé à une autre adresse que l’accueil (comme en ligne) :
+- `node tests/run.mjs` : 25 tests. Logique du temps (dont 2 000 menus proposés vérifiés), listes de chapitres et de bonus reçues, catalogue du site (le vrai accepté, les douteux refusés), les 13 applis de CM2 identiques avec ou sans catalogue, codes des activités par classe, liens bonus par classe, messages acceptés seulement du bon cadre et de la bonne adresse, aucune trace des anciennes adresses.
+- `python3 tests/e2e.py URL` : parcours complet dans un navigateur, avec 80 contrôles, sur un faux site unique placé à une autre adresse que l’accueil (comme en ligne) :
   - choix de la classe (1re visite, classe retenue, « Changer de classe »), élève d’avant arrivé en CM2 avec ses « déjà fait » et son menu ;
   - faux CM1 publié par le site : bouton CM1 ouvert tout seul, activités et menu à part ;
+  - applis « Bientôt » du site affichées avec leur logo, sans activité ;
   - chapitres reçus des 13 applis, alerte et engagement à 20 min, activités grisées ;
   - leçon puis QCM, passage automatique d’une activité à l’autre, démarrage direct dans chaque appli, écran « Prépare-toi », bonus ;
   - reprise d’une session, temps écoulé, écran de fin ;

@@ -215,7 +215,8 @@ export function matieresDu(niveau, catalogues = {}) {
   const p = publie(niveau, catalogues);
   let liste = [];
   if (p) {
-    for (const m of p.n.matieres) for (const a of m.applis) if (a.url) liste.push({ base: a.id, nom: a.nom, logo: a.logo ? new URL(a.logo, p.site.url).href : null, url: new URL(a.url, p.site.url).href, mnom: m.nom, mcoul: m.couleur });
+    // Toutes les applis publiées : celles qui ont une adresse s'ouvrent, les autres s'affichent « Bientôt », comme sur le site.
+    for (const m of p.n.matieres) for (const a of m.applis) liste.push({ base: a.id, nom: a.nom, logo: a.logo ? new URL(a.logo, p.site.url).href : null, url: a.url ? new URL(a.url, p.site.url).href : null, mnom: m.nom, mcoul: m.couleur });
   } else if (niveau === REF && SITES.length) {
     liste = [...MODELE_APPLI.keys()].map((base) => ({ base, url: new URL(`${REF}/${base}/`, SITES[0].url).href }));
   }
@@ -234,8 +235,9 @@ export function matieresDu(niveau, catalogues = {}) {
     const id = cleAppli(x.base, niveau);
     if (!OBJETS.has(id)) OBJETS.set(id, { id });
     const o = Object.assign(OBJETS.get(id), {
-      base: x.base, niveau, url: x.url, origine: new URL(x.url).origin,
-      nom: mod?.a.nom ?? x.nom, logo: mod?.a.logo ?? x.logo ?? null,
+      base: x.base, niveau, url: x.url, origine: x.url ? new URL(x.url).origin : null, bientot: !x.url,
+      // le logo publié par le site (le même que sur l'écosystème) ; sinon celui de l'accueil
+      nom: mod?.a.nom ?? x.nom, logo: x.logo ?? mod?.a.logo ?? null,
       activites: mod?.a.activites ?? PROFIL_DEFAUT, rang: mod ? mod.rang : 10000 + ordre,
     });
     g.applis.push(o);
@@ -245,9 +247,9 @@ export function matieresDu(niveau, catalogues = {}) {
   return groupes.filter((g) => MODELE.some((m) => m.id === g.id) || g.applis.length);
 }
 
-/** Les niveaux qui ont au moins une appli en ligne, et leur nom (« CM2 »). */
+/** Les niveaux qui ont au moins une appli en ligne (pas seulement « Bientôt »), et leur nom (« CM2 »). */
 export function niveauxOuverts(catalogues = {}) {
-  return NIVEAUX.filter((n) => matieresDu(n, catalogues).some((m) => m.applis.length));
+  return NIVEAUX.filter((n) => matieresDu(n, catalogues).some((m) => m.applis.some((a) => !a.bientot)));
 }
 export function nomNiveau(n, catalogues = {}) {
   return publie(n, catalogues)?.n.nom ?? n.toUpperCase();

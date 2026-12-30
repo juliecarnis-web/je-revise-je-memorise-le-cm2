@@ -185,14 +185,30 @@ t('catalogue du site : le vrai est accepté, un catalogue douteux est refusé', 
   assert.ok(!catalogueOk(null, SITE) && !catalogueOk('{}', SITE));
 });
 
-t('CM2 : le catalogue du site donne exactement les 13 applis d’avant, dans le même ordre, aux mêmes codes', () => {
-  const avec = matieresDu('cm2', { cycle3: CAT }), sans = matieresDu('cm2', {});
-  const vue = (g) => g.map((m) => [m.id, m.nom, m.applis.map((a) => [a.id, a.nom, a.url, a.logo, JSON.stringify(a.activites)])]);
-  assert.deepEqual(vue(avec), vue(sans));
-  assert.deepEqual(avec.map((m) => m.id), ['francais', 'maths', 'hge', 'sciences', 'anglais']);
-  assert.deepEqual(avec.flatMap((m) => m.applis.map((a) => a.id)), MODELE.flatMap((m) => m.applis.map((a) => a.id)));
-  // les applis « Bientôt » du catalogue (dictées, littérature, sciences…) ne s'affichent pas
-  assert.ok(!avec.flatMap((m) => m.applis).some((a) => ['dictees', 'litterature', 'sciences', 'anglais', 'musique'].includes(a.id)));
+t('CM2 : le catalogue du site donne les 13 applis d’avant (mêmes codes, ordre, adresses, durées), avec les logos du site', () => {
+  const vue = (g) => g.map((m) => [m.id, m.nom, m.applis.filter((a) => !a.bientot).map((a) => [a.id, a.nom, a.url, JSON.stringify(a.activites)])]);
+  const sans = matieresDu('cm2', {}), vueSans = vue(sans), logoSans = sans.flatMap((m) => m.applis).find((a) => a.id === 'edl').logo;
+  const avec = matieresDu('cm2', { cycle3: CAT });
+  assert.deepEqual(vue(avec).slice(0, 5), vueSans);
+  assert.deepEqual(avec.flatMap((m) => m.applis.filter((a) => !a.bientot).map((a) => a.id)), MODELE.flatMap((m) => m.applis.map((a) => a.id)));
+  const tout = avec.flatMap((m) => m.applis);
+  assert.equal(tout.find((a) => a.id === 'histoire').logo, 'https://ecosysteme-adaptatif-c3.vercel.app/logos/histoire.png');
+  assert.equal(tout.find((a) => a.id === 'edl').logo, 'https://ecosysteme-adaptatif-c3.vercel.app/logos/edl.png');
+  assert.equal(logoSans, 'assets/applis/edl.png', 'sans catalogue : logo de l’accueil');
+});
+
+t('applis « Bientôt » du site : affichées dans leur matière, avec leur logo, jamais ouvertes ni demandées', () => {
+  const avec = matieresDu('cm2', { cycle3: CAT });
+  const ou = Object.fromEntries(avec.flatMap((m) => m.applis.filter((a) => a.bientot).map((a) => [a.id, m.id])));
+  assert.deepEqual(ou, { dictees: 'francais', litterature: 'francais', sciences: 'sciences', anglais: 'anglais', musique: 'arts', 'histoire-des-arts': 'arts' });
+  assert.deepEqual(avec.map((m) => m.id), ['francais', 'maths', 'hge', 'sciences', 'anglais', 'arts']);
+  for (const a of avec.flatMap((m) => m.applis).filter((x) => x.bientot)) {
+    assert.ok(a.url === null && a.origine === null, a.id);
+    assert.match(a.logo, /^https:\/\/ecosysteme-adaptatif-c3\.vercel\.app\/logos\/[a-z-]+\.png$/, a.id);
+  }
+  for (const a of avec.flatMap((m) => m.applis).filter((x) => x.bientot)) a.chapitres = [['1', 'Essai']];
+  assert.ok(!toutesActivites(avec, [], 'cm2').some((x) => ['dictees', 'sciences', 'anglais', 'musique'].includes(x.appli)), 'aucune activité');
+  for (const a of avec.flatMap((m) => m.applis).filter((x) => x.bientot)) delete a.chapitres;
 });
 
 t('niveaux : seuls ceux qui ont des applis sont ouverts ; le CM2 l’est même sans catalogue', () => {

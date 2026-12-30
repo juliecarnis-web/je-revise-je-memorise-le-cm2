@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     page.screenshot(path=f'{SHOTS}/accueil-hge.png', full_page=True)
     check('EMC exercices (8 min) grisés', page.locator('.act[data-cle="emc|00|entrainer"]').is_disabled())
     page.click('.mhead[data-m="francais"]')
-    check('Français : 4 domaines (Orthographe, Étude de la langue, Vocabulaire, Compréhension)', page.locator('.mat.ouvert .sd').count() == 4)
+    check('Français : 4 domaines (Orthographe, Étude de la langue, Vocabulaire, Compréhension) + Dictées et Littérature « Bientôt »', page.locator('.mat.ouvert .sd:not(.bientot)').count() == 4 and page.locator('.mat.ouvert .sd.bientot').count() == 2)
     page.click('.mhead[data-m="maths"]')
     check('Maths : 6 domaines, tous disponibles', page.locator('.mat.ouvert .sd').count() == 6 and page.locator('.mat.ouvert .sd.bientot').count() == 0)
     page.screenshot(path=f'{SHOTS}/accueil-maths.png', full_page=True)
@@ -270,7 +270,7 @@ with sync_playwright() as pw:
     check('CM1 : titre « le CM1 », menu vide (chaque classe a le sien)', p.title() == 'Je révise, je mémorise le CM1' and p.locator('.choix li').count() == 0)
     p.click('.mhead[data-m="maths"]')
     p.wait_for_selector('.act[data-cle="numeration@cm1|1|reviser"]', timeout=30000)
-    check('CM1 : seulement Numération, avec des codes à part (« numeration@cm1 »)', p.locator('.mat.ouvert .sd').count() == 1 and p.locator('.act[data-cle^="numeration|"]').count() == 0)
+    check('CM1 : seulement Numération ouverte (les autres « Bientôt »), avec des codes à part (« numeration@cm1 »)', p.locator('.mat.ouvert .sd:not(.bientot)').count() == 1 and p.locator('.act[data-cle^="numeration|"]').count() == 0)
     p.click('.act[data-cle="numeration@cm1|1|reviser"]')
     p.click('#lancer')
     fr = p.frame_locator('#cadre')
@@ -281,6 +281,21 @@ with sync_playwright() as pw:
     check('retour en CM2 : son menu est retrouvé', p.locator('.choix li').count() == 1 and 'Numération' in p.locator('.choix').inner_text())
     d = p.evaluate("JSON.parse(localStorage.getItem('cm2-je-revise-v1'))")
     check('mémoire : « menu » (CM2, nom d’avant) et « menu@cm1 » séparés', d['menu'] == ['numeration|1|reviser'] and d['menu@cm1'] == ['numeration@cm1|1|reviser'])
+    p.close()
+
+    # ── Applis « Bientôt » du site : affichées avec leur logo, grisées, sans activité
+    p = fresh(ctx)
+    p.click('.duree[data-d="10"]')
+    p.wait_for_function("() => JSON.parse(localStorage.getItem('cm2-je-revise-v1') || '{}')['site:cycle3']", timeout=15000)
+    p.wait_for_timeout(500)
+    p.click('.mhead[data-m="francais"]')
+    b = p.locator('.mat.ouvert .sd.bientot')
+    srcs = [x.get_attribute('src') for x in p.locator('.mat.ouvert .sd.bientot img').all()]
+    check('Français : Dictées et Littérature « Bientôt », avec le logo du site', b.count() == 2 and all('/essai/logos/' in x for x in srcs) and 'Dictées' in b.first.inner_text() and p.locator('.mat.ouvert .sd.bientot .act').count() == 0)
+    p.click('.mhead[data-m="sciences"]')
+    check('Sciences : « Bientôt » avec le logo du site', p.locator('.mat.ouvert .sd.bientot img[src$="/essai/logos/sciences.png"]').count() == 1)
+    check('Arts : Musique et Histoire des arts « Bientôt »', p.locator('.mhead[data-m="arts"]').count() == 1 and 'Musique' in p.locator('.mhead[data-m="arts"]').inner_text())
+    p.screenshot(path=f'{SHOTS}/accueil-bientot.png', full_page=True)
     p.close()
 
     # ── Sécurité du cadre : il ne peut ni changer la page de l'accueil, ni emmener l'élève ailleurs.
